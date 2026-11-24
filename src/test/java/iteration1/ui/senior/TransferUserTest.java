@@ -86,7 +86,7 @@ public class TransferUserTest extends BaseUiTest {
                 .openTransferPage()
                 .chooseAnAccount(firstAccountNumber)
                 .enterRecipientName(userRequest.getUsername())
-                .enterRecipientAccountNumber("ACC900")
+                .enterRecipientAccountNumber("ACC2900")
                 .enterAmount("250")
                 .confirmDetails()
                 .sendTransfer();

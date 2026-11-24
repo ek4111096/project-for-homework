@@ -4,6 +4,7 @@ import com.codeborne.selenide.CollectionCondition;
 import com.codeborne.selenide.ElementsCollection;
 import com.codeborne.selenide.Selectors;
 import com.codeborne.selenide.SelenideElement;
+import common.utils.RetryUtils;
 import lombok.Getter;
 import ui.elements.UserBage;
 
@@ -36,11 +37,30 @@ public class AdminPanel extends BasePage<AdminPanel> {
         return generatePageElements(elementsCollection, UserBage::new);
     }
 
+//    public AdminPanel shouldHaveUser(String username) {
+//        $("ul.card.shadow-custom")
+//                .$$("li")
+//                .findBy(text(username))
+//                .shouldBe(visible);
+//        return this;
+//    }
+
     public AdminPanel shouldHaveUser(String username) {
+        RetryUtils.retry(
+                () -> $("ul.card.shadow-custom")
+                        .$$("li")
+                        .findBy(text(username))
+                        .exists(),
+                Boolean.TRUE::equals,
+                10,
+                500
+        );
+
         $("ul.card.shadow-custom")
                 .$$("li")
                 .findBy(text(username))
                 .shouldBe(visible);
+
         return this;
     }
 }

@@ -6,10 +6,13 @@ import com.codeborne.selenide.ElementsCollection;
 import com.codeborne.selenide.Selectors;
 import com.codeborne.selenide.Selenide;
 import com.codeborne.selenide.SelenideElement;
+import common.utils.RetryUtils;
 import org.openqa.selenium.Alert;
+import org.openqa.selenium.NoAlertPresentException;
 import ui.elements.BaseElement;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Function;
 
 import static com.codeborne.selenide.Selenide.*;
@@ -28,8 +31,27 @@ public abstract class BasePage<T extends BasePage> {
 
     public <T extends BasePage> T getPage(Class<T> pageClass) { return Selenide.page(pageClass); }
 
+//    public T checkAlertMessageAndAccept(String bankAlert) {
+//        Alert alert = switchTo().alert();
+//        assertThat(alert.getText()).contains(bankAlert);
+//        alert.accept();
+//        return (T) this;
+//    }
+
     public T checkAlertMessageAndAccept(String bankAlert) {
-        Alert alert = switchTo().alert();
+        Alert alert = RetryUtils.retry(
+                () -> {
+                    try {
+                        return switchTo().alert();
+                    } catch (NoAlertPresentException e) {
+                        return null;
+                    }
+                },
+                Objects::nonNull,
+                10,
+                300
+        );
+
         assertThat(alert.getText()).contains(bankAlert);
         alert.accept();
         return (T) this;
