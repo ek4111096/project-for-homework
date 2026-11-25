@@ -2,6 +2,8 @@ package generators;
 
 import org.apache.commons.lang3.RandomStringUtils;
 
+import java.util.concurrent.ThreadLocalRandom;
+
 public class RandomData {
     private RandomData() {}
 
@@ -18,5 +20,9 @@ public class RandomData {
     public static String getName() {
         return RandomStringUtils.randomAlphabetic(5) + " " +
                 RandomStringUtils.randomAlphabetic(8);
+    }
+
+    public static double getRandomAmount() {
+        return ThreadLocalRandom.current().nextDouble(1, 1001);
     }
 }

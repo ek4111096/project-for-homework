@@ -13,6 +13,7 @@ import specs.ResponseSpecs;
 
 import java.util.stream.Stream;
 
+import static generators.TestConstants.MAX_DEPOSIT_AMOUNT;
 import static generators.TestUtils.repeat;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.core.IsNull.notNullValue;
@@ -64,7 +65,7 @@ public class TransferUserTest {
         // Пополняем первый счёт пять раз по 5000
         MakeDepositRequest depositRequest = MakeDepositRequest.builder()
                 .id(accountFirstId)
-                .balance(5000)
+                .balance(MAX_DEPOSIT_AMOUNT)
                 .build();
 
         MakeDepositRequester depositRequester = new MakeDepositRequester(
@@ -159,7 +160,7 @@ public class TransferUserTest {
         // Пополняем счёт первого пользователя пять раз по 5000
         MakeDepositRequest depositRequest = MakeDepositRequest.builder()
                 .id(accountFirstId)
-                .balance(5000)
+                .balance(MAX_DEPOSIT_AMOUNT)
                 .build();
 
         MakeDepositRequester depositRequester = new MakeDepositRequester(
@@ -171,10 +172,11 @@ public class TransferUserTest {
         repeat(5, () -> depositRequester.post(depositRequest));
 
         // Переводим 1000 второму пользователю
+        double amountForTransfer = RandomData.getRandomAmount();
         MakeTransferRequest transferRequest = MakeTransferRequest.builder()
                 .senderAccountId(accountFirstId)
                 .receiverAccountId(accountSecondId)
-                .amount(1000)
+                .amount(amountForTransfer)
                 .build();
 
         new MakeTransferRequester(
@@ -195,7 +197,7 @@ public class TransferUserTest {
                 .as(AccountResponse[].class);
 
         ResponseSpecs.transferTransactionExists(
-                firstUserAccounts, accountFirstId, 1000);
+                firstUserAccounts, accountFirstId, amountForTransfer);
 
     }
 
@@ -222,7 +224,7 @@ public class TransferUserTest {
                         userRequest.getUsername(),
                         userRequest.getPassword()),
                 ResponseSpecs.entityWasCreated()
-        ).post(null)
+        ).post()
                 .extract()
                 .jsonPath()
                 .getInt("id");
@@ -231,7 +233,7 @@ public class TransferUserTest {
                         userRequest.getUsername(),
                         userRequest.getPassword()),
                 ResponseSpecs.entityWasCreated()
-        ).post(null)
+        ).post()
                 .extract()
                 .jsonPath()
                 .getInt("id");

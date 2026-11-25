@@ -49,6 +49,11 @@ public class ChangeUserNameTest extends BaseTest {
         new ChangeUserNameRequester(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
                 ResponseSpecs.requestReturnsOK())
                 .put(changeUserNameRequest);
+
+        // Проверяем имя через гет
+        new GetCustomerProfileRequester(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
+                ResponseSpecs.usernameChanged(originalName))
+                .get();
     }
 
     // Позитивный тест
