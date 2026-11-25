@@ -81,7 +81,7 @@ public class ResponseSpecs {
                 .build();
     }
 
-    public static ResponseSpecification transferTransactionExistsBorder10000(int accountId) {
+    public static ResponseSpecification transferTransactionExistsBorder10000(long accountId) {
         return defaultResponseBuilder()
                 .expectBody(
                         "find { it.id == " + accountId + " }.transactions.find { it.type == 'TRANSFER_OUT' && it.amount == 10000 }",
@@ -90,7 +90,7 @@ public class ResponseSpecs {
                 .build();
     }
 
-    public static ResponseSpecification transferTransactionExistsBorder9999(int accountId) {
+    public static ResponseSpecification transferTransactionExistsBorder9999(long accountId) {
         return defaultResponseBuilder()
                 .expectBody(
                         "find { it.id == " + accountId + " }.transactions.find { it.type == 'TRANSFER_OUT' && it.amount == 9999 }",
@@ -109,7 +109,7 @@ public class ResponseSpecs {
                 )
                 .build();
     }
-    public static ResponseSpecification transferTransactionExistsBorder1000(int accountId) {
+    public static ResponseSpecification transferTransactionExistsBorder1000(long accountId) {
         return defaultResponseBuilder()
                 .expectBody(
                         "find { it.id == " + accountId + " }.transactions.find { it.type == 'TRANSFER_OUT' && it.amount == 1000 }",

@@ -39,6 +39,6 @@ public class AdminSteps {
                 userSpec,
                 Endpoint.ACCOUNTS,
                 ResponseSpecs.entityWasCreated())
-                .post(null);
+                .post();
     }
 }

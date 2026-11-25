@@ -22,6 +22,10 @@ public class CreateAccountRequester extends Request{
                 .spec(responseSpecification);
     }
 
+    public ValidatableResponse post() {
+        return post(null);
+    }
+
     @Override
     public ValidatableResponse get() {
         return null;

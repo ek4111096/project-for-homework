@@ -1,7 +1,7 @@
 package iteration1.senior;
 
 import generators.RandomData;
-import iteration1.middle.BaseTest;
+import iteration1.senior.BaseTest;
 import models.ChangeUserNameRequest;
 import models.CreateUserRequest;
 import models.CreateUserResponse;

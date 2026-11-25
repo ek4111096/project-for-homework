@@ -1,6 +1,6 @@
 package iteration1.senior;
 
-import iteration1.middle.BaseTest;
+import iteration1.senior.BaseTest;
 import models.*;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.ParameterizedTest;
