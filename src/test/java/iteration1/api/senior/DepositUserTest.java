@@ -3,7 +3,7 @@ package iteration1.api.senior;
 import api.models.CreateAccountResponse;
 import api.models.CreateUserRequest;
 import api.models.MakeDepositRequest;
-import iteration1.api.middle.BaseTest;
+import iteration1.api.senior.BaseTest;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;

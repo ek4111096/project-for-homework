@@ -1,7 +1,7 @@
 package iteration1.api.senior;
 
 import api.generators.RandomData;
-import iteration1.api.middle.BaseTest;
+import iteration1.api.senior.BaseTest;
 import api.models.ChangeUserNameRequest;
 import api.models.CreateUserRequest;
 import api.models.GetUserProfileResponce;

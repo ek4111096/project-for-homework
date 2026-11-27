@@ -1,6 +1,6 @@
 package iteration1.api.senior;
 
-import iteration1.api.middle.BaseTest;
+import iteration1.api.senior.BaseTest;
 import api.models.CreateAccountResponse;
 import api.models.CreateUserRequest;
 import api.models.MakeDepositRequest;
