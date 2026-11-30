@@ -14,6 +14,7 @@ import ui.pages.BankAlert;
 import ui.pages.UserDashboard;
 import common.storage.SessionStorage;
 
+import static common.utils.TestData.MAX_DEPOSIT_AMOUNT;
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -32,7 +33,7 @@ public class TransferUserTest extends BaseUiTest {
         String secondAccountNumber = secondAccount.getAccountNumber();
 
         // Выполняем депозит на первый счёт
-        UserSteps.makeDeposit(userRequest, firstAccount.getId(), 5000);
+        UserSteps.makeDeposit(userRequest, firstAccount.getId(), MAX_DEPOSIT_AMOUNT);
 
         // Выполняем трансфер
         new UserDashboard()
@@ -78,7 +79,7 @@ public class TransferUserTest extends BaseUiTest {
         String secondAccountNumber = secondAccount.getAccountNumber();
 
         // Выполняем депозит на первый счёт
-        UserSteps.makeDeposit(userRequest, firstAccount.getId(), 5000);
+        UserSteps.makeDeposit(userRequest, firstAccount.getId(), MAX_DEPOSIT_AMOUNT);
 
         // Выполняем трансфер с невалидным номером счёта
         new UserDashboard()
@@ -123,7 +124,7 @@ public class TransferUserTest extends BaseUiTest {
         String secondAccountNumber = secondAccount.getAccountNumber();
 
         // Выполняем депозит на первый счёт
-        UserSteps.makeDeposit(userRequest, firstAccount.getId(), 5000);
+        UserSteps.makeDeposit(userRequest, firstAccount.getId(), MAX_DEPOSIT_AMOUNT);
 
         // Выполняем трансфер
         new UserDashboard()
@@ -167,7 +168,7 @@ public class TransferUserTest extends BaseUiTest {
         String secondAccountNumber = secondAccount.getAccountNumber();
 
         // Выполняем депозит на первый счёт
-        UserSteps.makeDeposit(userRequest, firstAccount.getId(), 5000);
+        UserSteps.makeDeposit(userRequest, firstAccount.getId(), MAX_DEPOSIT_AMOUNT);
 
         // Выполняем трансфер
         MakeTransferRequest transferRequest = MakeTransferRequest.builder()
@@ -225,7 +226,7 @@ public class TransferUserTest extends BaseUiTest {
         String secondAccountNumber = secondAccount.getAccountNumber();
 
         // Выполняем депозит на первый счёт
-        UserSteps.makeDeposit(userRequest, firstAccount.getId(), 5000);
+        UserSteps.makeDeposit(userRequest, firstAccount.getId(), MAX_DEPOSIT_AMOUNT);
 
         // Выполняем трансфер
         MakeTransferRequest transferRequest = MakeTransferRequest.builder()
@@ -287,7 +288,7 @@ public class TransferUserTest extends BaseUiTest {
         String secondAccountNumber = secondAccount.getAccountNumber();
 
         // Выполняем депозит на первый счёт
-        UserSteps.makeDeposit(userRequest, firstAccount.getId(), 5000);
+        UserSteps.makeDeposit(userRequest, firstAccount.getId(), MAX_DEPOSIT_AMOUNT);
 
         // Выполняем трансфер
         MakeTransferRequest transferRequest = MakeTransferRequest.builder()

@@ -58,7 +58,7 @@ public class ChangeUserNameTest  extends BaseUiTest {
         // Получаем пользователя
         CreateUserRequest userRequest = SessionStorage.getUser(1);
 
-        String invalidName = "Elena123 Kuznetsova!";
+        String invalidName = RandomData.getInvalidName();
 
         new UserDashboard()
                 .open()

@@ -15,6 +15,8 @@ import org.junit.jupiter.api.Test;
 import ui.pages.BankAlert;
 import ui.pages.UserDashboard;
 
+import static common.utils.TestData.INVALID_AMOUNT_FOR_DEPOSIT;
+import static common.utils.TestData.MAX_DEPOSIT_AMOUNT;
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -32,7 +34,7 @@ public class DepositUserTest extends BaseUiTest {
                 .open()
                 .openDepositPage()
                 .chooseAnAccount(accountNumber)
-                .enterAmount(5000)
+                .enterAmount(MAX_DEPOSIT_AMOUNT)
                 .depositMoney();
 
         new UserDashboard().checkAlertMessageAndAccept(
@@ -48,7 +50,7 @@ public class DepositUserTest extends BaseUiTest {
         assertThat(existingTransaction).hasSize(1);
 
         assertThat(existingTransaction).anySatisfy(transaction -> {
-            assertThat(transaction.getAmount()).isEqualTo(5000.0);
+            assertThat(transaction.getAmount()).isEqualTo(MAX_DEPOSIT_AMOUNT);
             assertThat(transaction.getType()).isEqualTo("DEPOSIT");
         });
     }
@@ -66,7 +68,7 @@ public class DepositUserTest extends BaseUiTest {
                 .open()
                 .openDepositPage()
                 .chooseAnAccount(accountNumber)
-                .enterAmount(6000)
+                .enterAmount(INVALID_AMOUNT_FOR_DEPOSIT)
                 .depositMoney();
 
         new UserDashboard().checkAlertMessageAndAccept
@@ -81,7 +83,7 @@ public class DepositUserTest extends BaseUiTest {
                         .extract().as(TransactionResponse[].class);
 
         assertThat(existingTransaction).noneMatch(transaction ->
-                transaction.getAmount() == 6000.0 &&
+                transaction.getAmount() == INVALID_AMOUNT_FOR_DEPOSIT &&
                         transaction.getType().equals("DEPOSIT"));
     }
 }
