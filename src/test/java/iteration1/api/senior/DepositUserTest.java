@@ -1,9 +1,11 @@
 package iteration1.api.senior;
 
-import api.models.CreateAccountResponse;
+import api.dao.AccountDao;
+import api.dao.comparison.DaoAndModelAssertions;
+import api.models.AccountResponse;
 import api.models.CreateUserRequest;
 import api.models.MakeDepositRequest;
-import iteration1.api.senior.BaseTest;
+import api.requests.steps.DataBaseSteps;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -16,7 +18,9 @@ import api.requests.steps.AdminSteps;
 import api.specs.RequestSpecs;
 import api.specs.ResponseSpecs;
 
+import java.util.Arrays;
 import java.util.stream.Stream;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.core.IsNull.notNullValue;
@@ -32,10 +36,10 @@ public class DepositUserTest extends BaseTest {
         owner = AdminSteps.createUser();
 
         //Создаём счёт
-        CreateAccountResponse account = new ValidatedCrudRequester<CreateAccountResponse>(RequestSpecs.authAsUser(owner.getUsername(), owner.getPassword()),
+        AccountResponse account = new ValidatedCrudRequester<AccountResponse>(RequestSpecs.authAsUser(owner.getUsername(), owner.getPassword()),
                 Endpoint.ACCOUNTS,
                 ResponseSpecs.entityWasCreated())
-                .post(null);
+                .post();
 
         accountId = account.getId();
     }
@@ -48,11 +52,11 @@ public class DepositUserTest extends BaseTest {
         CreateUserRequest userRequest = AdminSteps.createUser();
 
         //Создаём счёт
-        CreateAccountResponse account =
-                new ValidatedCrudRequester<CreateAccountResponse>(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
+        AccountResponse account =
+                new ValidatedCrudRequester<AccountResponse>(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
                         Endpoint.ACCOUNTS,
                         ResponseSpecs.entityWasCreated())
-                        .post(null);
+                        .post();
 
         //Создаём запрос на депозит
         MakeDepositRequest depositRequest = MakeDepositRequest.builder()
@@ -66,28 +70,47 @@ public class DepositUserTest extends BaseTest {
                 ResponseSpecs.requestReturnsOK())
                 .post(depositRequest);
 
-        //Проверяем состояния сервера через get запрос
-        new CrudRequester(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
+        // Получаем состояние счёта через GET
+        AccountResponse[] accounts = new CrudRequester(
+                RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
                 Endpoint.GET_ACCOUNTS,
                 ResponseSpecs.depositTransactionExists(account.getId(), amount))
-                .get(account.getId());
+                .get()
+                .extract()
+                .as(AccountResponse[].class);
+
+        // Находим нужный счёт в GET-ответе
+        AccountResponse accountAfterDeposit = Arrays.stream(accounts)
+                .filter(a -> a.getId() == account.getId())
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("Account not found in GET response"));
+
+        // Получаем этот же счёт из БД
+        AccountDao accountFromDb = DataBaseSteps.getAccountById(account.getId());
+
+        // Проверяем, что баланс в API совпадает с балансом в БД
+        assertThat(accountAfterDeposit.getBalance())
+                .isEqualTo(accountFromDb.getBalance());
     }
 
     //Негативные проверки
     static Stream<Arguments> depositInvalidData() {
         return Stream.of(
-                Arguments.of(accountId, 5001.0, 400, "Deposit amount cannot exceed 5000"),
-                Arguments.of(accountId, 5000.1, 400, "Deposit amount cannot exceed 5000"),
-                Arguments.of(accountId, 0.0, 400, "Deposit amount must be at least 0.01"),
+                Arguments.of(accountId, 5001.0, 400, "Deposit amount exceeds the 5000 limit"),
+                Arguments.of(accountId, 5000.1, 400, "Deposit amount exceeds the 5000 limit"),
+                Arguments.of(accountId, 0.0, 400, "Invalid account or amount"),
                 Arguments.of(88L, 1000.0, 403, "Unauthorized access to account")
         );
     }
 
     @ParameterizedTest
     @MethodSource("depositInvalidData")
-    void userCannotMakeInvalidDeposit(long accountID, double amount, int expectedStatus, String expectedMessage) {
+    void userCannotMakeInvalidDeposit(long accountId, double amount, int expectedStatus, String expectedMessage) {
+        // Сохраняем состояние счёта в БД до депозита
+        AccountDao accountBeforeDeposit = DataBaseSteps.getAccountById(accountId);
+
         MakeDepositRequest depositRequest = MakeDepositRequest.builder()
-                .id(accountID)
+                .id(accountId)
                 .balance(amount)
                 .build();
 
@@ -97,10 +120,18 @@ public class DepositUserTest extends BaseTest {
                 ResponseSpecs.requestReturnsError(expectedStatus, expectedMessage))
                 .post(depositRequest);
 
-        //Проверяем, что невалидный депозит не создал транзакцию
+        //Проверяем, что невалидный депозит не создал транзакцию через GET
         new CrudRequester(RequestSpecs.authAsUser(owner.getUsername(), owner.getPassword()),
                 Endpoint.GET_ACCOUNTS,
                 ResponseSpecs.depositTransactionDoesNotExist(accountId, amount))
                 .get(accountId);
+
+        // Получаем состояние счёта из БД после депозита
+        AccountDao accountAfterDeposit = DataBaseSteps.getAccountById(accountId);
+
+        // Проверяем, что данные счёта в БД не изменились
+        assertThat(accountAfterDeposit)
+                .usingRecursiveComparison()
+                .isEqualTo(accountBeforeDeposit);
     }
 }

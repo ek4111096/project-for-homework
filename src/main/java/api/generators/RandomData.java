@@ -2,6 +2,8 @@ package api.generators;
 
 import org.apache.commons.lang3.RandomStringUtils;
 
+import java.util.concurrent.ThreadLocalRandom;
+
 public class RandomData {
     private RandomData() {}
 
@@ -34,6 +36,10 @@ public class RandomData {
         return capitalize(firstName) +
                 RandomStringUtils.randomNumeric(3) + " " +
                 capitalize(lastName) + "!";
+    }
+
+    public static int getRandomAmount() {
+        return ThreadLocalRandom.current().nextInt(1, 1001);
     }
 
 

@@ -3,8 +3,6 @@ package iteration1.ui.senior;
 import api.models.*;
 import api.requests.skelethon.Endpoint;
 import api.requests.skelethon.requesters.CrudRequester;
-import api.requests.skelethon.requesters.ValidatedCrudRequester;
-import api.requests.steps.AdminSteps;
 import api.requests.steps.UserSteps;
 import api.specs.RequestSpecs;
 import api.specs.ResponseSpecs;
@@ -26,8 +24,8 @@ public class TransferUserTest extends BaseUiTest {
         CreateUserRequest userRequest = SessionStorage.getUser(1);
 
         // Создаём два счёта
-        CreateAccountResponse firstAccount = UserSteps.createAccountForUser(userRequest);
-        CreateAccountResponse secondAccount = UserSteps.createAccountForUser(userRequest);
+        AccountResponse firstAccount = UserSteps.createAccountForUser(userRequest);
+        AccountResponse secondAccount = UserSteps.createAccountForUser(userRequest);
 
         String firstAccountNumber = firstAccount.getAccountNumber();
         String secondAccountNumber = secondAccount.getAccountNumber();
@@ -72,8 +70,8 @@ public class TransferUserTest extends BaseUiTest {
         CreateUserRequest userRequest = SessionStorage.getUser(1);
 
         // Создаём два счёта
-        CreateAccountResponse firstAccount = UserSteps.createAccountForUser(userRequest);
-        CreateAccountResponse secondAccount = UserSteps.createAccountForUser(userRequest);
+        AccountResponse firstAccount = UserSteps.createAccountForUser(userRequest);
+        AccountResponse secondAccount = UserSteps.createAccountForUser(userRequest);
 
         String firstAccountNumber = firstAccount.getAccountNumber();
         String secondAccountNumber = secondAccount.getAccountNumber();
@@ -117,8 +115,8 @@ public class TransferUserTest extends BaseUiTest {
         CreateUserRequest userRequest = SessionStorage.getUser(1);
 
         // Создаём два счёта
-        CreateAccountResponse firstAccount = UserSteps.createAccountForUser(userRequest);
-        CreateAccountResponse secondAccount = UserSteps.createAccountForUser(userRequest);
+        AccountResponse firstAccount = UserSteps.createAccountForUser(userRequest);
+        AccountResponse secondAccount = UserSteps.createAccountForUser(userRequest);
 
         String firstAccountNumber = firstAccount.getAccountNumber();
         String secondAccountNumber = secondAccount.getAccountNumber();
@@ -161,8 +159,8 @@ public class TransferUserTest extends BaseUiTest {
         CreateUserRequest userRequest = SessionStorage.getUser(1);
 
         // Создаём два счёта
-        CreateAccountResponse firstAccount = UserSteps.createAccountForUser(userRequest);
-        CreateAccountResponse secondAccount = UserSteps.createAccountForUser(userRequest);
+        AccountResponse firstAccount = UserSteps.createAccountForUser(userRequest);
+        AccountResponse secondAccount = UserSteps.createAccountForUser(userRequest);
 
         String firstAccountNumber = firstAccount.getAccountNumber();
         String secondAccountNumber = secondAccount.getAccountNumber();
@@ -219,8 +217,8 @@ public class TransferUserTest extends BaseUiTest {
         CreateUserRequest userRequest = SessionStorage.getUser(1);
 
         // Создаём два счёта
-        CreateAccountResponse firstAccount = UserSteps.createAccountForUser(userRequest);
-        CreateAccountResponse secondAccount = UserSteps.createAccountForUser(userRequest);
+        AccountResponse firstAccount = UserSteps.createAccountForUser(userRequest);
+        AccountResponse secondAccount = UserSteps.createAccountForUser(userRequest);
 
         String firstAccountNumber = firstAccount.getAccountNumber();
         String secondAccountNumber = secondAccount.getAccountNumber();
@@ -281,8 +279,8 @@ public class TransferUserTest extends BaseUiTest {
         CreateUserRequest userRequest = SessionStorage.getUser(1);
 
         // Создаём два счёта
-        CreateAccountResponse firstAccount = UserSteps.createAccountForUser(userRequest);
-        CreateAccountResponse secondAccount = UserSteps.createAccountForUser(userRequest);
+        AccountResponse firstAccount = UserSteps.createAccountForUser(userRequest);
+        AccountResponse secondAccount = UserSteps.createAccountForUser(userRequest);
 
         String firstAccountNumber = firstAccount.getAccountNumber();
         String secondAccountNumber = secondAccount.getAccountNumber();

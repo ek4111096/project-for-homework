@@ -1,6 +1,8 @@
 package iteration1.api.senior;
 
+import api.dao.UserDao;
 import api.generators.RandomData;
+import api.requests.steps.DataBaseSteps;
 import iteration1.api.senior.BaseTest;
 import api.models.ChangeUserNameRequest;
 import api.models.CreateUserRequest;
@@ -18,6 +20,8 @@ import api.specs.RequestSpecs;
 import api.specs.ResponseSpecs;
 
 import java.util.stream.Stream;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class ChangeUserNameTest extends BaseTest {
     //Позитивный тест
@@ -43,6 +47,12 @@ public class ChangeUserNameTest extends BaseTest {
                 Endpoint.GET_PROFILE,
                 ResponseSpecs.usernameChanged(newName))
                 .get();
+
+        // Получаем пользователя из БД
+        UserDao userFromDb = DataBaseSteps.getUserByUsername(userRequest.getUsername());
+
+        // Проверяем, что имя в БД изменилось
+        assertThat(userFromDb.getName()).isEqualTo(newName);
 
     }
 
@@ -80,6 +90,9 @@ public class ChangeUserNameTest extends BaseTest {
     @MethodSource("userNameInvalidData")
     public void userCannotChangeNameWithInvalidData(String name, int expectedStatus, String expectedMessage) {
 
+        // Получаем исходное имя пользователя из БД
+        UserDao userBeforeChange = DataBaseSteps.getUserByUsername(userRequest.getUsername());
+
         //Создаём запрос на изменение имени
         ChangeUserNameRequest changeUserNameRequest = ChangeUserNameRequest.builder()
                 .name(name)
@@ -96,5 +109,12 @@ public class ChangeUserNameTest extends BaseTest {
                 Endpoint.GET_PROFILE,
                 ResponseSpecs.usernameNotChanged(originalName))
                 .get();
+
+        // Получаем пользователя из БД после PUT
+        UserDao userAfterChange = DataBaseSteps.getUserByUsername(userRequest.getUsername());
+
+        // Проверяем, что имя в БД не изменилось
+        assertThat(userAfterChange.getName())
+                .isEqualTo(userBeforeChange.getName());
     }
 }

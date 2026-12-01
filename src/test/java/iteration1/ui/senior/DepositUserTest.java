@@ -1,14 +1,10 @@
 package iteration1.ui.senior;
 
-import api.models.CreateAccountResponse;
+import api.models.AccountResponse;
 import api.models.CreateUserRequest;
 import api.models.TransactionResponse;
-import api.requests.skelethon.Endpoint;
-import api.requests.skelethon.requesters.ValidatedCrudRequester;
-import api.requests.steps.AdminSteps;
 import api.requests.steps.UserSteps;
 import api.specs.RequestSpecs;
-import api.specs.ResponseSpecs;
 import common.annotations.UserSession;
 import common.storage.SessionStorage;
 import org.junit.jupiter.api.Test;
@@ -26,7 +22,7 @@ public class DepositUserTest extends BaseUiTest {
     public void userCanMakeDepositTest() {
         CreateUserRequest user = SessionStorage.getUser(1);
 
-        CreateAccountResponse account = UserSteps.createAccountForUser(user);
+        AccountResponse account = UserSteps.createAccountForUser(user);
 
         String accountNumber = account.getAccountNumber();
 
@@ -60,7 +56,7 @@ public class DepositUserTest extends BaseUiTest {
     public void userCannotMakeDepositWithInvalidData() {
         CreateUserRequest user = SessionStorage.getUser(1);
 
-        CreateAccountResponse account = UserSteps.createAccountForUser(user);
+        AccountResponse account = UserSteps.createAccountForUser(user);
 
         String accountNumber = account.getAccountNumber();
 

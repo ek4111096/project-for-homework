@@ -31,8 +31,7 @@ public class ResponseSpecs {
                 .build();
     }
 
-    public static ResponseSpecification depositTransactionExists(
-            long accountId, double amount) {
+    public static ResponseSpecification depositTransactionExists(long accountId, double amount) {
 
         String expectedAmount = String.format(java.util.Locale.US, "%.2f", amount);
 
@@ -125,6 +124,13 @@ public class ResponseSpecs {
         return defaultResponseBuilder()
                 .expectStatusCode(HttpStatus.SC_OK)
                 .expectBody("name", Matchers.equalTo(expectedName))
+                .build();
+    }
+
+    public static ResponseSpecification userWasNotCreated(String username) {
+        return defaultResponseBuilder()
+                .expectStatusCode(HttpStatus.SC_OK)
+                .expectBody("username", Matchers.not(Matchers.hasItem(username)))
                 .build();
     }
 }

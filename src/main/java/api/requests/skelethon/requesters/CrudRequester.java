@@ -28,9 +28,6 @@ public class CrudRequester extends HttpRequest implements CrudEndpointInterface,
                 .spec(responseSpecification);
     }
 
-//    public ValidatableResponse post() {
-//        return null;
-//    }
 
     public ValidatableResponse post() {
         return post(null);

@@ -1,8 +1,6 @@
 package api.requests.steps;
 
 import api.generators.RandomModelGenerator;
-import io.restassured.specification.RequestSpecification;
-import api.models.CreateAccountResponse;
 import api.models.CreateUserRequest;
 import api.models.CreateUserResponse;
 import api.requests.skelethon.Endpoint;
