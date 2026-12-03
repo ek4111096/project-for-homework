@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -14,5 +15,5 @@ public class AccountResponse extends BaseModel {
     private long id;
     private String accountNumber;
     private double balance;
-    private List<TransactionResponse> transactions;
+    private List<String> transactions;
 }

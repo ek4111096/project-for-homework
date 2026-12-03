@@ -9,6 +9,9 @@ import org.hamcrest.Matchers;
 import java.math.BigDecimal;
 import java.util.Arrays;
 
+import java.math.BigDecimal;
+import java.util.Arrays;
+
 
 
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -52,12 +55,16 @@ public class ResponseSpecs {
     public static ResponseSpecification depositTransactionExists(
             long accountId, double amount) {
 
-        return new ResponseSpecBuilder()
+        String expectedAmount = String.format(java.util.Locale.US, "%.2f", amount);
+
+        return defaultResponseBuilder()
                 .expectBody(
                         "find { it.id == " + accountId +
                                 " }.transactions.find { it.type == 'DEPOSIT' && " +
-                                "it.amount.toString() == '" + amount + "' }",
-                        notNullValue())
+                                "it.amount.toBigDecimal().compareTo(" +
+                                expectedAmount + "G) == 0 }",
+                        Matchers.notNullValue()
+                )
                 .build();
     }
 
@@ -78,9 +85,39 @@ public class ResponseSpecs {
                 .build();
     }
 
+    public static ResponseSpecification transferTransactionExists(long accountId, double amount) {
+        String expectedAmount = String.format(java.util.Locale.US, "%.2f", amount);
+
+        return defaultResponseBuilder()
+                .expectBody(
+                        "find { it.id == " + accountId +
+                                " }.transactions.find { it.type == 'TRANSFER_OUT' && " +
+                                "it.amount.toBigDecimal().compareTo(" + expectedAmount + "G) == 0 }",
+                        Matchers.notNullValue()
+                )
+                .build();
+    }
+
+    public static ResponseSpecification transferTransactionExistsBorder10000(long accountId) {
+        return defaultResponseBuilder()
+                .expectBody(
+                        "find { it.id == " + accountId + " }.transactions.find { it.type == 'TRANSFER_OUT' && it.amount == 10000 }",
+                        Matchers.notNullValue()
+                )
+                .build();
+    }
+
+    public static ResponseSpecification transferTransactionExistsBorder9999(long accountId) {
+        return defaultResponseBuilder()
+                .expectBody(
+                        "find { it.id == " + accountId + " }.transactions.find { it.type == 'TRANSFER_OUT' && it.amount == 9999 }",
+                        Matchers.notNullValue()
+                )
+                .build();
+    }
 
     public static ResponseSpecification transferTransactionDoesNotExist(
-            int accountId, double amount) {
+            long accountId, double amount) {
         return defaultResponseBuilder()
                 .expectBody(
                         "find { it.id == " + accountId
@@ -111,6 +148,13 @@ public class ResponseSpecs {
             throw new AssertionError(
                     "Transfer transaction not found. Amount: " + expectedAmount);
         }
+    public static ResponseSpecification transferTransactionExistsBorder1000(long accountId) {
+        return defaultResponseBuilder()
+                .expectBody(
+                        "find { it.id == " + accountId + " }.transactions.find { it.type == 'TRANSFER_OUT' && it.amount == 1000 }",
+                        Matchers.notNullValue()
+                )
+                .build();
     }
 
     public static ResponseSpecification usernameChanged(String expectedName) {
@@ -124,6 +168,13 @@ public class ResponseSpecs {
         return defaultResponseBuilder()
                 .expectStatusCode(HttpStatus.SC_OK)
                 .expectBody("name", Matchers.equalTo(expectedName))
+                .build();
+    }
+
+    public static ResponseSpecification userWasNotCreated(String username) {
+        return defaultResponseBuilder()
+                .expectStatusCode(HttpStatus.SC_OK)
+                .expectBody("username", Matchers.not(Matchers.hasItem(username)))
                 .build();
     }
 
