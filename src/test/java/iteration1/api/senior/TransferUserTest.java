@@ -1,7 +1,8 @@
-package iteration1.api.senior;
+package iteration1.senior;
 
-import iteration1.api.middle.BaseTest;
-import models.CreateAccountResponse;
+import generators.RandomData;
+import iteration1.senior.BaseTest;
+import models.AccountResponse;
 import models.CreateUserRequest;
 import models.MakeDepositRequest;
 import models.MakeTransferRequest;
@@ -21,6 +22,7 @@ import specs.ResponseSpecs;
 import java.util.stream.Stream;
 
 import static generators.TestUtils.repeat;
+import static models.TestData.MAX_DEPOSIT_AMOUNT;
 
 public class TransferUserTest extends BaseTest {
     @ParameterizedTest
@@ -30,23 +32,23 @@ public class TransferUserTest extends BaseTest {
         CreateUserRequest userRequest = AdminSteps.createUser();
 
         //Создаём счёт
-        CreateAccountResponse account =
-                new ValidatedCrudRequester<CreateAccountResponse>(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
+        AccountResponse account =
+                new ValidatedCrudRequester<AccountResponse>(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
                         Endpoint.ACCOUNTS,
                         ResponseSpecs.entityWasCreated())
-                        .post(null);
+                        .post();
 
         //Создаём второй счёт
-        CreateAccountResponse secondAccount =
-                new ValidatedCrudRequester<CreateAccountResponse>(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
+        AccountResponse secondAccount =
+                new ValidatedCrudRequester<AccountResponse>(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
                         Endpoint.ACCOUNTS,
                         ResponseSpecs.entityWasCreated())
-                        .post(null);
+                        .post();
 
         //Создаём запрос на депозит
         MakeDepositRequest depositRequest = MakeDepositRequest.builder()
                 .id(account.getId())
-                .balance(5000)
+                .balance(MAX_DEPOSIT_AMOUNT)
                 .build();
 
         //Выполняем депозит 5 раз
@@ -83,26 +85,26 @@ public class TransferUserTest extends BaseTest {
         CreateUserRequest firstUserRequest = AdminSteps.createUser();
 
         //Создаём счёт первого пользователя
-        CreateAccountResponse firstUserAccount =
-                new ValidatedCrudRequester<CreateAccountResponse>(RequestSpecs.authAsUser(firstUserRequest.getUsername(), firstUserRequest.getPassword()),
+        AccountResponse firstUserAccount =
+                new ValidatedCrudRequester<AccountResponse>(RequestSpecs.authAsUser(firstUserRequest.getUsername(), firstUserRequest.getPassword()),
                         Endpoint.ACCOUNTS,
                         ResponseSpecs.entityWasCreated())
-                        .post(null);
+                        .post();
 
         //Создаём второго пользователя
         CreateUserRequest secondUserRequest = AdminSteps.createUser();
 
         //Создаём счёт второго пользователя
-        CreateAccountResponse secondUserAccount =
-                new ValidatedCrudRequester<CreateAccountResponse>(RequestSpecs.authAsUser(secondUserRequest.getUsername(), secondUserRequest.getPassword()),
+        AccountResponse secondUserAccount =
+                new ValidatedCrudRequester<AccountResponse>(RequestSpecs.authAsUser(secondUserRequest.getUsername(), secondUserRequest.getPassword()),
                         Endpoint.ACCOUNTS,
                         ResponseSpecs.entityWasCreated())
-                        .post(null);
+                        .post();
 
         //Создаём запрос на депозит
         MakeDepositRequest depositRequest = MakeDepositRequest.builder()
                 .id(firstUserAccount.getId())
-                .balance(5000)
+                .balance(MAX_DEPOSIT_AMOUNT)
                 .build();
 
         //Выполняем депозит 5 раз
@@ -113,13 +115,14 @@ public class TransferUserTest extends BaseTest {
         repeat(5, () -> depositRequester.post(depositRequest));
 
         //Создаём запрос на трансфер
+        double amountForTransfer = RandomData.getRandomAmount();
         MakeTransferRequest transferRequest = MakeTransferRequest.builder()
                 .senderAccountId(firstUserAccount.getId())
                 .receiverAccountId(secondUserAccount.getId())
-                .amount(1000)
+                .amount(amountForTransfer)
                 .build();
 
-        //Выполняем трансфер 1000 второму пользователю
+        //Выполняем трансфер amountForTransfer второму пользователю
         new CrudRequester(RequestSpecs.authAsUser(firstUserRequest.getUsername(), firstUserRequest.getPassword()),
                 Endpoint.TRANSFER,
                 ResponseSpecs.requestReturnsOK())
@@ -127,15 +130,15 @@ public class TransferUserTest extends BaseTest {
         //Проверяем состояния сервера через get запрос
         new CrudRequester(RequestSpecs.authAsUser(firstUserRequest.getUsername(), firstUserRequest.getPassword()),
                 Endpoint.GET_ACCOUNTS,
-                ResponseSpecs.transferTransactionExists(firstUserAccount.getId(), 1000))
+                ResponseSpecs.transferTransactionExists(firstUserAccount.getId(), amountForTransfer))
                 .get(firstUserAccount.getId());
 
     }
 
     //Негативные проверки
     private static CreateUserRequest userRequest;
-    private static CreateAccountResponse firstAccount;
-    private static CreateAccountResponse secondAccount;
+    private static AccountResponse firstAccount;
+    private static AccountResponse secondAccount;
 
     @BeforeAll
     static void setUp() {
@@ -143,16 +146,16 @@ public class TransferUserTest extends BaseTest {
         userRequest = AdminSteps.createUser();
 
         //Создаём первый счёт
-        firstAccount = new ValidatedCrudRequester<CreateAccountResponse>(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
+        firstAccount = new ValidatedCrudRequester<AccountResponse>(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
                 Endpoint.ACCOUNTS,
                 ResponseSpecs.entityWasCreated())
-                .post(null);
+                .post();
 
         //Создаём второй счёт
-        secondAccount = new ValidatedCrudRequester<CreateAccountResponse>(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
+        secondAccount = new ValidatedCrudRequester<AccountResponse>(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
                 Endpoint.ACCOUNTS,
                 ResponseSpecs.entityWasCreated())
-                .post(null);
+                .post();
     }
     static Stream<Arguments> transferInvalidData() {
         return Stream.of(

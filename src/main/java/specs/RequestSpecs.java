@@ -22,8 +22,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static models.TestData.*;
+
 public class RequestSpecs {
-    private static Map<String, String> authHeaders = new HashMap<>(Map.of("admin", "Basic YWRtaW46YWRtaW4="));
+    private static Map<String, String> authHeaders = new HashMap<>(Map.of(ADMIN_USERNAME, ADMIN_TOKEN));
 
     private RequestSpecs(){}
 
@@ -42,7 +44,7 @@ public class RequestSpecs {
 
     public static RequestSpecification adminSpec() {
         return defaultRequestBuilder()
-                .addHeader("Authorization", authHeaders.get("admin"))
+                .addHeader(AUTHORIZATION_HEADER, authHeaders.get("admin"))
                 .build();
     }
 
@@ -56,7 +58,7 @@ public class RequestSpecs {
                     ResponseSpecs.requestReturnsOK())
                     .post(LoginUserRequest.builder().username(username).password(password).build())
                     .extract()
-                    .header("Authorization");
+                    .header(AUTHORIZATION_HEADER);
 
             authHeaders.put(username, userAuthHeader);
         } else {
@@ -64,7 +66,7 @@ public class RequestSpecs {
         }
 
         return defaultRequestBuilder()
-                .addHeader("Authorization", userAuthHeader)
+                .addHeader(AUTHORIZATION_HEADER, userAuthHeader)
                 .build();
     }
 }

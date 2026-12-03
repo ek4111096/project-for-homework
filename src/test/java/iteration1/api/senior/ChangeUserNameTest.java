@@ -1,9 +1,10 @@
-package iteration1.api.senior;
+package iteration1.senior;
 
 import generators.RandomData;
-import iteration1.api.middle.BaseTest;
+import iteration1.senior.BaseTest;
 import models.ChangeUserNameRequest;
 import models.CreateUserRequest;
+import models.CreateUserResponse;
 import models.GetUserProfileResponce;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;

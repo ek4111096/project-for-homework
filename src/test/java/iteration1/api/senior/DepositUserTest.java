@@ -1,6 +1,6 @@
-package iteration1.api.senior;
+package iteration1.senior;
 
-import iteration1.api.middle.BaseTest;
+import iteration1.senior.BaseTest;
 import models.*;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -30,10 +30,10 @@ public class DepositUserTest extends BaseTest {
         owner = AdminSteps.createUser();
 
         //Создаём счёт
-        CreateAccountResponse account = new ValidatedCrudRequester<CreateAccountResponse>(RequestSpecs.authAsUser(owner.getUsername(), owner.getPassword()),
+        AccountResponse account = new ValidatedCrudRequester<AccountResponse>(RequestSpecs.authAsUser(owner.getUsername(), owner.getPassword()),
                 Endpoint.ACCOUNTS,
                 ResponseSpecs.entityWasCreated())
-                .post(null);
+                .post();
 
         accountId = account.getId();
     }
@@ -46,11 +46,11 @@ public class DepositUserTest extends BaseTest {
         CreateUserRequest userRequest = AdminSteps.createUser();
 
         //Создаём счёт
-        CreateAccountResponse account =
-                new ValidatedCrudRequester<CreateAccountResponse>(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
+        AccountResponse account =
+                new ValidatedCrudRequester<AccountResponse>(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
                         Endpoint.ACCOUNTS,
                         ResponseSpecs.entityWasCreated())
-                        .post(null);
+                        .post();
 
         //Создаём запрос на депозит
         MakeDepositRequest depositRequest = MakeDepositRequest.builder()
