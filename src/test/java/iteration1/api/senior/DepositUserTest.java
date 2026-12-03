@@ -1,20 +1,18 @@
-package iteration1.api.senior;
+package iteration1.senior;
 
-import api.models.CreateAccountResponse;
-import api.models.CreateUserRequest;
-import api.models.MakeDepositRequest;
-import iteration1.api.middle.BaseTest;
+import iteration1.senior.BaseTest;
+import models.*;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
-import api.requests.skelethon.Endpoint;
-import api.requests.skelethon.requesters.CrudRequester;
-import api.requests.skelethon.requesters.ValidatedCrudRequester;
-import api.requests.steps.AdminSteps;
-import api.specs.RequestSpecs;
-import api.specs.ResponseSpecs;
+import requests.skelethon.Endpoint;
+import requests.skelethon.requesters.CrudRequester;
+import requests.skelethon.requesters.ValidatedCrudRequester;
+import requests.steps.AdminSteps;
+import specs.RequestSpecs;
+import specs.ResponseSpecs;
 
 import java.util.stream.Stream;
 
@@ -32,10 +30,10 @@ public class DepositUserTest extends BaseTest {
         owner = AdminSteps.createUser();
 
         //Создаём счёт
-        CreateAccountResponse account = new ValidatedCrudRequester<CreateAccountResponse>(RequestSpecs.authAsUser(owner.getUsername(), owner.getPassword()),
+        AccountResponse account = new ValidatedCrudRequester<AccountResponse>(RequestSpecs.authAsUser(owner.getUsername(), owner.getPassword()),
                 Endpoint.ACCOUNTS,
                 ResponseSpecs.entityWasCreated())
-                .post(null);
+                .post();
 
         accountId = account.getId();
     }
@@ -48,11 +46,11 @@ public class DepositUserTest extends BaseTest {
         CreateUserRequest userRequest = AdminSteps.createUser();
 
         //Создаём счёт
-        CreateAccountResponse account =
-                new ValidatedCrudRequester<CreateAccountResponse>(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
+        AccountResponse account =
+                new ValidatedCrudRequester<AccountResponse>(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
                         Endpoint.ACCOUNTS,
                         ResponseSpecs.entityWasCreated())
-                        .post(null);
+                        .post();
 
         //Создаём запрос на депозит
         MakeDepositRequest depositRequest = MakeDepositRequest.builder()
