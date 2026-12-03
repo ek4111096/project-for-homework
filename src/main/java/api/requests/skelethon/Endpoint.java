@@ -30,6 +30,11 @@ public enum Endpoint {
             MakeDepositRequest.class,
             MakeDepositResponse.class
     ),
+    ACCOUNT_DEPOSIT(
+            "/accounts/deposit",
+            DepositRequest.class,
+            DepositResponse.class
+    ),
     GET_ACCOUNTS(
             "customer/accounts",
             BaseModel.class,
@@ -54,6 +59,18 @@ public enum Endpoint {
             "/admin/users",
             BaseModel.class,
             BaseModel.class
+    ),
+
+    TRANSFER_WITH_FRAUD_CHECK(
+            "/accounts/transfer-with-fraud-check",
+            TransferRequest.class,
+            TransferResponse.class
+    ),
+
+    FRAUD_CHECK_STATUS(
+            "/api/v1/accounts/fraud-check/{transactionId}",
+            BaseModel.class,
+            FraudCheckResponse.class
     );
 
 
