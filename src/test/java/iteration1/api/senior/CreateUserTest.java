@@ -1,4 +1,4 @@
-package iteration1.senior;
+package iteration1.api.senior;
 
 import generators.RandomModelGenerator;
 import models.CreateUserRequest;
