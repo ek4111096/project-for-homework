@@ -21,6 +21,11 @@ public class CreateAccountRequester extends Request{
                 .assertThat()
                 .spec(responseSpecification);
     }
+    //перегрузила метод post()
+    public ValidatableResponse post() {
+
+        return post(null);
+    }
 
     public ValidatableResponse post() {
         return post(null);

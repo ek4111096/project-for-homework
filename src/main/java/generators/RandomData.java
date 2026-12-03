@@ -22,7 +22,7 @@ public class RandomData {
                 RandomStringUtils.randomAlphabetic(8);
     }
 
-    public static int getRandomAmount() {
-        return ThreadLocalRandom.current().nextInt(1, 1001);
+    public static double getRandomAmount() {
+        return ThreadLocalRandom.current().nextDouble(1, 1001);
     }
 }

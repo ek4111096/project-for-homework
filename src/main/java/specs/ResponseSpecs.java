@@ -9,6 +9,16 @@ import org.hamcrest.Matchers;
 import java.math.BigDecimal;
 import java.util.Arrays;
 
+import java.math.BigDecimal;
+import java.util.Arrays;
+
+
+
+import static org.hamcrest.MatcherAssert.assertThat;
+
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.notNullValue;
+
 public class ResponseSpecs {
     private ResponseSpecs() {}
 
@@ -30,6 +40,13 @@ public class ResponseSpecs {
 
     public static ResponseSpecification requestReturnsBadRequest(String errorKey, String errorValue) {
         return defaultResponseBuilder()
+                .expectStatusCode(HttpStatus.SC_BAD_REQUEST)
+                .expectBody(errorKey, Matchers.equalTo(errorValue))
+                .build();
+    }
+
+    public static ResponseSpecification requestReturnsBadRequestHasItem(String errorKey, String errorValue) {
+        return new ResponseSpecBuilder()
                 .expectStatusCode(HttpStatus.SC_BAD_REQUEST)
                 .expectBody(errorKey, Matchers.hasItem(errorValue))
                 .build();
@@ -109,6 +126,28 @@ public class ResponseSpecs {
                 )
                 .build();
     }
+
+    public static void transferTransactionExists(
+            AccountResponse[] accounts,
+            long accountId,
+            double expectedAmount) {
+
+        AccountResponse account = Arrays.stream(accounts)
+                .filter(a -> a.getId() == accountId)
+                .findFirst()
+                .orElseThrow(() ->
+                        new AssertionError("Account not found: " + accountId));
+
+        boolean transactionExists = account.getTransactions().stream()
+                .anyMatch(transaction ->
+                        "TRANSFER_OUT".equals(transaction.getType())
+                                && BigDecimal.valueOf(transaction.getAmount())
+                                .compareTo(BigDecimal.valueOf(expectedAmount)) == 0);
+
+        if (!transactionExists) {
+            throw new AssertionError(
+                    "Transfer transaction not found. Amount: " + expectedAmount);
+        }
     public static ResponseSpecification transferTransactionExistsBorder1000(long accountId) {
         return defaultResponseBuilder()
                 .expectBody(
@@ -129,6 +168,19 @@ public class ResponseSpecs {
         return defaultResponseBuilder()
                 .expectStatusCode(HttpStatus.SC_OK)
                 .expectBody("name", Matchers.equalTo(expectedName))
+                .build();
+    }
+
+    public static ResponseSpecification userWasNotCreated(String username) {
+        return defaultResponseBuilder()
+                .expectStatusCode(HttpStatus.SC_OK)
+                .expectBody("username", Matchers.not(Matchers.hasItem(username)))
+                .build();
+    }
+
+    public static ResponseSpecification accountExists(long accountId) {
+        return new ResponseSpecBuilder()
+                .expectBody("id", hasItem((int) accountId))
                 .build();
     }
 
