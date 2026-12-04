@@ -29,7 +29,20 @@ public class RandomData {
                 value.substring(1);
     }
 
+    public static String getInvalidName() {
+        String firstName = RandomStringUtils.randomAlphabetic(5).toLowerCase();
+        String lastName = RandomStringUtils.randomAlphabetic(8).toLowerCase();
+
+        return capitalize(firstName) +
+                RandomStringUtils.randomNumeric(3) + " " +
+                capitalize(lastName) + "!";
+    }
+
     public static double getRandomAmount() {
         return ThreadLocalRandom.current().nextDouble(1, 1001);
+    }
+
+    public static int getRandomAmountUpTo600() {
+        return ThreadLocalRandom.current().nextInt(1, 601);
     }
 }

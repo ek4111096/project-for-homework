@@ -1,27 +1,27 @@
-package iteration1.senior;
+package iteration1.api.senior;
 
-import generators.RandomData;
-import iteration1.senior.BaseTest;
-import models.AccountResponse;
-import models.CreateUserRequest;
-import models.MakeDepositRequest;
-import models.MakeTransferRequest;
+import api.generators.RandomData;
+import iteration1.api.senior.BaseTest;
+import api.models.AccountResponse;
+import api.models.CreateUserRequest;
+import api.models.MakeDepositRequest;
+import api.models.MakeTransferRequest;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
-import requests.skelethon.Endpoint;
-import requests.skelethon.requesters.CrudRequester;
-import requests.skelethon.requesters.ValidatedCrudRequester;
-import requests.steps.AdminSteps;
-import specs.RequestSpecs;
-import specs.ResponseSpecs;
+import api.requests.skelethon.Endpoint;
+import api.requests.skelethon.requesters.CrudRequester;
+import api.requests.skelethon.requesters.ValidatedCrudRequester;
+import api.requests.steps.AdminSteps;
+import api.specs.RequestSpecs;
+import api.specs.ResponseSpecs;
 
 import java.util.stream.Stream;
 
-import static generators.TestUtils.repeat;
+import static api.generators.TestUtils.repeat;
 import static models.TestData.MAX_DEPOSIT_AMOUNT;
 
 public class TransferUserTest extends BaseTest {
@@ -47,8 +47,8 @@ public class TransferUserTest extends BaseTest {
 
         //Создаём запрос на депозит
         MakeDepositRequest depositRequest = MakeDepositRequest.builder()
-                .id(account.getId())
-                .balance(MAX_DEPOSIT_AMOUNT)
+                .accountId(account.getId())
+                .amount(MAX_DEPOSIT_AMOUNT)
                 .build();
 
         //Выполняем депозит 5 раз
@@ -103,8 +103,8 @@ public class TransferUserTest extends BaseTest {
 
         //Создаём запрос на депозит
         MakeDepositRequest depositRequest = MakeDepositRequest.builder()
-                .id(firstUserAccount.getId())
-                .balance(MAX_DEPOSIT_AMOUNT)
+                .accountId(firstUserAccount.getId())
+                .amount(MAX_DEPOSIT_AMOUNT)
                 .build();
 
         //Выполняем депозит 5 раз
