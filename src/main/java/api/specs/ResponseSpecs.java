@@ -2,7 +2,7 @@ package api.specs;
 
 import io.restassured.builder.ResponseSpecBuilder;
 import io.restassured.specification.ResponseSpecification;
-import models.AccountResponse;
+import api.models.AccountResponse;
 import org.apache.http.HttpStatus;
 import org.hamcrest.Matchers;
 
@@ -148,6 +148,7 @@ public class ResponseSpecs {
             throw new AssertionError(
                     "Transfer transaction not found. Amount: " + expectedAmount);
         }
+    }
     public static ResponseSpecification transferTransactionExistsBorder1000(long accountId) {
         return defaultResponseBuilder()
                 .expectBody(
@@ -168,13 +169,6 @@ public class ResponseSpecs {
         return defaultResponseBuilder()
                 .expectStatusCode(HttpStatus.SC_OK)
                 .expectBody("name", Matchers.equalTo(expectedName))
-                .build();
-    }
-
-    public static ResponseSpecification userWasNotCreated(String username) {
-        return defaultResponseBuilder()
-                .expectStatusCode(HttpStatus.SC_OK)
-                .expectBody("username", Matchers.not(Matchers.hasItem(username)))
                 .build();
     }
 

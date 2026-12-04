@@ -3,7 +3,6 @@ package api.requests.skelethon;
 import api.models.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import api.models.*;
 
 @Getter
 @AllArgsConstructor
@@ -23,7 +22,7 @@ public enum Endpoint {
     ACCOUNTS(
             "/accounts",
             BaseModel.class,
-            CreateAccountResponse.class
+            AccountResponse.class
     ),
 
     DEPOSIT(

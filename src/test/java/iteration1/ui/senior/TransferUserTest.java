@@ -1,10 +1,9 @@
 package iteration1.ui.senior;
 
+import api.generators.RandomData;
 import api.models.*;
 import api.requests.skelethon.Endpoint;
 import api.requests.skelethon.requesters.CrudRequester;
-import api.requests.skelethon.requesters.ValidatedCrudRequester;
-import api.requests.steps.AdminSteps;
 import api.requests.steps.UserSteps;
 import api.specs.RequestSpecs;
 import api.specs.ResponseSpecs;
@@ -13,6 +12,8 @@ import org.junit.jupiter.api.Test;
 import ui.pages.BankAlert;
 import ui.pages.UserDashboard;
 import common.storage.SessionStorage;
+
+import java.util.List;
 
 import static common.utils.TestData.MAX_DEPOSIT_AMOUNT;
 import static io.restassured.RestAssured.given;
@@ -26,11 +27,13 @@ public class TransferUserTest extends BaseUiTest {
         CreateUserRequest userRequest = SessionStorage.getUser(1);
 
         // Создаём два счёта
-        CreateAccountResponse firstAccount = UserSteps.createAccountForUser(userRequest);
-        CreateAccountResponse secondAccount = UserSteps.createAccountForUser(userRequest);
+        AccountResponse firstAccount = UserSteps.createAccountForUser(userRequest);
+        AccountResponse secondAccount = UserSteps.createAccountForUser(userRequest);
 
         String firstAccountNumber = firstAccount.getAccountNumber();
         String secondAccountNumber = secondAccount.getAccountNumber();
+
+        int amount = RandomData.getRandomAmountUpTo600();
 
         // Выполняем депозит на первый счёт
         UserSteps.makeDeposit(userRequest, firstAccount.getId(), MAX_DEPOSIT_AMOUNT);
@@ -42,7 +45,7 @@ public class TransferUserTest extends BaseUiTest {
                 .chooseAnAccount(firstAccountNumber)
                 .enterRecipientName(userRequest.getUsername())
                 .enterRecipientAccountNumber(secondAccountNumber)
-                .enterAmount("100")
+                .enterAmount(String.valueOf(amount))
                 .confirmDetails()
                 .sendTransfer();
 
@@ -50,17 +53,14 @@ public class TransferUserTest extends BaseUiTest {
                 BankAlert.TRANSFER_MADE_SUCCESSFULLY.getMessage() + secondAccount.getId() + "!");
 
         // Проверяем транзакции через API
-        TransactionResponse[] existingTransaction = given()
-                .spec(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()))
-                .get("http://localhost:4111/api/v1/accounts/" + firstAccount.getId() + "/transactions")
-                .then().assertThat()
-                .extract().as(TransactionResponse[].class);
+        List<TransactionResponse> existingTransactions =
+                SessionStorage.getSteps(1).getAccountTransactions(firstAccount.getId());
 
-        assertThat(existingTransaction).hasSize(2);
+        assertThat(existingTransactions).hasSize(2);
 
-        assertThat(existingTransaction).anySatisfy(transaction -> {
-            assertThat(transaction.getAmount()).isEqualTo(100.0);
-            assertThat(transaction.getType()).isEqualTo("TRANSFER_OUT");
+        assertThat(existingTransactions).anySatisfy(transaction -> {
+            assertThat(transaction.getAmount()).isEqualTo(amount);
+            assertThat(transaction.getType()).isEqualTo(TransactionType.TRANSFER_OUT.getValue());
         });
     }
 
@@ -72,11 +72,13 @@ public class TransferUserTest extends BaseUiTest {
         CreateUserRequest userRequest = SessionStorage.getUser(1);
 
         // Создаём два счёта
-        CreateAccountResponse firstAccount = UserSteps.createAccountForUser(userRequest);
-        CreateAccountResponse secondAccount = UserSteps.createAccountForUser(userRequest);
+        AccountResponse firstAccount = UserSteps.createAccountForUser(userRequest);
+        AccountResponse secondAccount = UserSteps.createAccountForUser(userRequest);
 
         String firstAccountNumber = firstAccount.getAccountNumber();
         String secondAccountNumber = secondAccount.getAccountNumber();
+
+        int amount = RandomData.getRandomAmountUpTo600();
 
         // Выполняем депозит на первый счёт
         UserSteps.makeDeposit(userRequest, firstAccount.getId(), MAX_DEPOSIT_AMOUNT);
@@ -88,7 +90,7 @@ public class TransferUserTest extends BaseUiTest {
                 .chooseAnAccount(firstAccountNumber)
                 .enterRecipientName(userRequest.getUsername())
                 .enterRecipientAccountNumber("ACC2900")
-                .enterAmount("250")
+                .enterAmount(String.valueOf(amount))
                 .confirmDetails()
                 .sendTransfer();
 
@@ -96,18 +98,15 @@ public class TransferUserTest extends BaseUiTest {
                 BankAlert.TRANSFER_UNSUCCESSFUL.getMessage());
 
         // Проверяем транзакции через API
-        TransactionResponse[] existingTransaction = given()
-                .spec(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()))
-                .get("http://localhost:4111/api/v1/accounts/" + firstAccount.getId() + "/transactions")
-                .then().assertThat()
-                .extract().as(TransactionResponse[].class);
+        List<TransactionResponse> existingTransactions =
+                SessionStorage.getSteps(1).getAccountTransactions(firstAccount.getId());
 
         // Проверяем, что депозит есть, а перевод не создан
-        assertThat(existingTransaction).hasSize(1);
+        assertThat(existingTransactions).hasSize(1);
 
-        assertThat(existingTransaction).noneMatch(transaction ->
-                transaction.getAmount() == 250.0 &&
-                        transaction.getType().equals("TRANSFER_OUT"));
+        assertThat(existingTransactions).noneMatch(transaction ->
+                transaction.getAmount() == amount &&
+                        transaction.getType().equals(TransactionType.TRANSFER_OUT.getValue()));
     }
 
     @Test
@@ -117,11 +116,13 @@ public class TransferUserTest extends BaseUiTest {
         CreateUserRequest userRequest = SessionStorage.getUser(1);
 
         // Создаём два счёта
-        CreateAccountResponse firstAccount = UserSteps.createAccountForUser(userRequest);
-        CreateAccountResponse secondAccount = UserSteps.createAccountForUser(userRequest);
+        AccountResponse firstAccount = UserSteps.createAccountForUser(userRequest);
+        AccountResponse secondAccount = UserSteps.createAccountForUser(userRequest);
 
         String firstAccountNumber = firstAccount.getAccountNumber();
         String secondAccountNumber = secondAccount.getAccountNumber();
+
+        int amount = RandomData.getRandomAmountUpTo600();
 
         // Выполняем депозит на первый счёт
         UserSteps.makeDeposit(userRequest, firstAccount.getId(), MAX_DEPOSIT_AMOUNT);
@@ -133,25 +134,21 @@ public class TransferUserTest extends BaseUiTest {
                 .chooseAnAccount(firstAccountNumber)
                 .enterRecipientName(userRequest.getUsername())
                 .enterRecipientAccountNumber(secondAccountNumber)
-                .enterAmount("270")
+                .enterAmount(String.valueOf(amount))
                 .sendTransfer();
 
         new UserDashboard().checkAlertMessageAndAccept
                 (BankAlert.TRANSFER_NOT_CONFIRMED.getMessage());
 
         // ШАГ 8: проверка, что транзакция с трансфером НЕ была создана на API
+        List<TransactionResponse> existingTransactions =
+                SessionStorage.getSteps(1).getAccountTransactions(firstAccount.getId());
 
-        TransactionResponse[] existingTransaction = given()
-                .spec(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()))
-                .get("http://localhost:4111/api/v1/accounts/" + firstAccount.getId() + "/transactions" )
-                .then().assertThat()
-                .extract().as(TransactionResponse[].class);
+        assertThat(existingTransactions).hasSize(1);
 
-        assertThat(existingTransaction).hasSize(1);
-
-        assertThat(existingTransaction).noneMatch(transaction ->
-                transaction.getAmount() == 270.0 &&
-                        transaction.getType().equals("TRANSFER_OUT"));
+        assertThat(existingTransactions).noneMatch(transaction ->
+                transaction.getAmount() == amount &&
+                        transaction.getType().equals(TransactionType.TRANSFER_OUT.getValue()));
     }
 
     @Test
@@ -161,11 +158,13 @@ public class TransferUserTest extends BaseUiTest {
         CreateUserRequest userRequest = SessionStorage.getUser(1);
 
         // Создаём два счёта
-        CreateAccountResponse firstAccount = UserSteps.createAccountForUser(userRequest);
-        CreateAccountResponse secondAccount = UserSteps.createAccountForUser(userRequest);
+        AccountResponse firstAccount = UserSteps.createAccountForUser(userRequest);
+        AccountResponse secondAccount = UserSteps.createAccountForUser(userRequest);
 
         String firstAccountNumber = firstAccount.getAccountNumber();
         String secondAccountNumber = secondAccount.getAccountNumber();
+
+        int amount = RandomData.getRandomAmountUpTo600();
 
         // Выполняем депозит на первый счёт
         UserSteps.makeDeposit(userRequest, firstAccount.getId(), MAX_DEPOSIT_AMOUNT);
@@ -174,7 +173,7 @@ public class TransferUserTest extends BaseUiTest {
         MakeTransferRequest transferRequest = MakeTransferRequest.builder()
                 .senderAccountId(firstAccount.getId())
                 .receiverAccountId(secondAccount.getId())
-                .amount(505)
+                .amount(amount)
                 .build();
 
         new CrudRequester(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
@@ -201,14 +200,10 @@ public class TransferUserTest extends BaseUiTest {
                 (BankAlert.TRANSFER_REPEAT_SUCCESSFULLY.getMessage() + secondAccount.getId() +  " to " + firstAccount.getId() + "!");
 
         // ШАГ 13: проверка, что транзакция с трансфером была создана на API
+        List<TransactionResponse> existingTransactions =
+                SessionStorage.getSteps(1).getAccountTransactions(firstAccount.getId());
 
-        TransactionResponse[] existingTransaction = given()
-                .spec(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()))
-                .get("http://localhost:4111/api/v1/accounts/" + firstAccount.getId() + "/transactions" )
-                .then().assertThat()
-                .extract().as(TransactionResponse[].class);
-
-        assertThat(existingTransaction).hasSize(3);
+        assertThat(existingTransactions).hasSize(3);
 
     }
 
@@ -219,11 +214,13 @@ public class TransferUserTest extends BaseUiTest {
         CreateUserRequest userRequest = SessionStorage.getUser(1);
 
         // Создаём два счёта
-        CreateAccountResponse firstAccount = UserSteps.createAccountForUser(userRequest);
-        CreateAccountResponse secondAccount = UserSteps.createAccountForUser(userRequest);
+        AccountResponse firstAccount = UserSteps.createAccountForUser(userRequest);
+        AccountResponse secondAccount = UserSteps.createAccountForUser(userRequest);
 
         String firstAccountNumber = firstAccount.getAccountNumber();
         String secondAccountNumber = secondAccount.getAccountNumber();
+
+        int amount = RandomData.getRandomAmountUpTo600();
 
         // Выполняем депозит на первый счёт
         UserSteps.makeDeposit(userRequest, firstAccount.getId(), MAX_DEPOSIT_AMOUNT);
@@ -232,7 +229,7 @@ public class TransferUserTest extends BaseUiTest {
         MakeTransferRequest transferRequest = MakeTransferRequest.builder()
                 .senderAccountId(firstAccount.getId())
                 .receiverAccountId(secondAccount.getId())
-                .amount(505)
+                .amount(amount)
                 .build();
 
         new CrudRequester(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
@@ -263,14 +260,10 @@ public class TransferUserTest extends BaseUiTest {
                 (BankAlert.TRANSFER_REPEAT_SUCCESSFULLY.getMessage() + secondAccount.getId() +  " to " + firstAccount.getId() + "!");
 
         // ШАГ 15: проверка, что транзакция с трансфером была создана на API
+        List<TransactionResponse> existingTransactions =
+                SessionStorage.getSteps(1).getAccountTransactions(firstAccount.getId());
 
-        TransactionResponse[] existingTransaction = given()
-                .spec(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()))
-                .get("http://localhost:4111/api/v1/accounts/" + firstAccount.getId() + "/transactions" )
-                .then().assertThat()
-                .extract().as(TransactionResponse[].class);
-
-        assertThat(existingTransaction).hasSize(3);
+        assertThat(existingTransactions).hasSize(3);
     }
 
     //негативный тест с поиском транзакции
@@ -281,11 +274,13 @@ public class TransferUserTest extends BaseUiTest {
         CreateUserRequest userRequest = SessionStorage.getUser(1);
 
         // Создаём два счёта
-        CreateAccountResponse firstAccount = UserSteps.createAccountForUser(userRequest);
-        CreateAccountResponse secondAccount = UserSteps.createAccountForUser(userRequest);
+        AccountResponse firstAccount = UserSteps.createAccountForUser(userRequest);
+        AccountResponse secondAccount = UserSteps.createAccountForUser(userRequest);
 
         String firstAccountNumber = firstAccount.getAccountNumber();
         String secondAccountNumber = secondAccount.getAccountNumber();
+
+        int amount = RandomData.getRandomAmountUpTo600();
 
         // Выполняем депозит на первый счёт
         UserSteps.makeDeposit(userRequest, firstAccount.getId(), MAX_DEPOSIT_AMOUNT);
@@ -294,7 +289,7 @@ public class TransferUserTest extends BaseUiTest {
         MakeTransferRequest transferRequest = MakeTransferRequest.builder()
                 .senderAccountId(firstAccount.getId())
                 .receiverAccountId(secondAccount.getId())
-                .amount(505)
+                .amount(amount)
                 .build();
 
         new CrudRequester(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
@@ -305,7 +300,7 @@ public class TransferUserTest extends BaseUiTest {
         // ШАГИ ТЕСТА
         // ШАГ 8: юзер выполняет трансфер
         // ШАГ 9: вводим невалидное имя в поле поиска
-        String invalidName = "WrongUser123";
+        String invalidName = RandomData.getInvalidName();
         // ШАГ 10: нажимает Search Transactions
         new UserDashboard()
                 .open()
@@ -319,14 +314,9 @@ public class TransferUserTest extends BaseUiTest {
                 (BankAlert.WRONG_USERNAME.getMessage());
 
         // ШАГ 12: проверяем, что исходные транзакции не изменились
-        TransactionResponse[] existingTransaction = given()
-                .spec(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()))
-                .get("http://localhost:4111/api/v1/accounts/" + firstAccount.getId() + "/transactions")
-                .then().assertThat()
-                .statusCode(200)
-                .extract()
-                .as(TransactionResponse[].class);
+        List<TransactionResponse> existingTransactions =
+                SessionStorage.getSteps(1).getAccountTransactions(firstAccount.getId());
 
-        assertThat(existingTransaction).hasSize(2);
+        assertThat(existingTransactions).hasSize(2);
     }
 }

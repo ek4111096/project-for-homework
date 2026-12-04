@@ -38,9 +38,11 @@ public class RandomData {
                 capitalize(lastName) + "!";
     }
 
-
-
     public static double getRandomAmount() {
         return ThreadLocalRandom.current().nextDouble(1, 1001);
+    }
+
+    public static int getRandomAmountUpTo600() {
+        return ThreadLocalRandom.current().nextInt(1, 601);
     }
 }
