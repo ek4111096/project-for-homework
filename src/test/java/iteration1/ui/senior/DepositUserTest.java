@@ -37,10 +37,9 @@ public class DepositUserTest extends BaseUiTest {
                 .openDepositPage()
                 .chooseAnAccount(accountNumber)
                 .enterAmount(MAX_DEPOSIT_AMOUNT)
-                .depositMoney();
+                .depositMoney()
+                .checkAlertMessageAndAccept(BankAlert.DEPOSIT_MADE_SUCCESSFULLY.getMessage() + account.getId() + "!");
 
-        new UserDashboard().checkAlertMessageAndAccept(
-                BankAlert.DEPOSIT_MADE_SUCCESSFULLY.getMessage() + account.getId() + "!");
 
         // Проверяем транзакцию через API
         List<TransactionResponse> existingTransactions =
@@ -69,10 +68,9 @@ public class DepositUserTest extends BaseUiTest {
                 .openDepositPage()
                 .chooseAnAccount(accountNumber)
                 .enterAmount(INVALID_AMOUNT_FOR_DEPOSIT)
-                .depositMoney();
+                .depositMoney()
+                .checkAlertMessageAndAccept(BankAlert.DEPOSIT_UNSUCCESSFUL.getMessage());
 
-        new UserDashboard().checkAlertMessageAndAccept
-                (BankAlert.DEPOSIT_UNSUCCESSFUL.getMessage());
 
         // ШАГ 6: проверка, что транзакция с депозитом не была создана на API
         List<TransactionResponse> existingTransactions =

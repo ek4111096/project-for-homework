@@ -47,10 +47,10 @@ public class TransferUserTest extends BaseUiTest {
                 .enterRecipientAccountNumber(secondAccountNumber)
                 .enterAmount(String.valueOf(amount))
                 .confirmDetails()
-                .sendTransfer();
+                .sendTransfer()
+                .checkAlertMessageAndAccept(
+                        BankAlert.TRANSFER_MADE_SUCCESSFULLY.getMessage() + secondAccount.getId() + "!");
 
-        new UserDashboard().checkAlertMessageAndAccept(
-                BankAlert.TRANSFER_MADE_SUCCESSFULLY.getMessage() + secondAccount.getId() + "!");
 
         // Проверяем транзакции через API
         List<TransactionResponse> existingTransactions =
@@ -92,10 +92,8 @@ public class TransferUserTest extends BaseUiTest {
                 .enterRecipientAccountNumber("ACC2900")
                 .enterAmount(String.valueOf(amount))
                 .confirmDetails()
-                .sendTransfer();
-
-        new UserDashboard().checkAlertMessageAndAccept(
-                BankAlert.TRANSFER_UNSUCCESSFUL.getMessage());
+                .sendTransfer()
+                .checkAlertMessageAndAccept(BankAlert.TRANSFER_UNSUCCESSFUL.getMessage());
 
         // Проверяем транзакции через API
         List<TransactionResponse> existingTransactions =
@@ -135,10 +133,10 @@ public class TransferUserTest extends BaseUiTest {
                 .enterRecipientName(userRequest.getUsername())
                 .enterRecipientAccountNumber(secondAccountNumber)
                 .enterAmount(String.valueOf(amount))
-                .sendTransfer();
+                .sendTransfer()
+                .checkAlertMessageAndAccept
+                        (BankAlert.TRANSFER_NOT_CONFIRMED.getMessage());
 
-        new UserDashboard().checkAlertMessageAndAccept
-                (BankAlert.TRANSFER_NOT_CONFIRMED.getMessage());
 
         // ШАГ 8: проверка, что транзакция с трансфером НЕ была создана на API
         List<TransactionResponse> existingTransactions =
@@ -194,10 +192,9 @@ public class TransferUserTest extends BaseUiTest {
                 .findTransfer()
                 .selectAccountForRepeatTransfer(secondAccountNumber)
                 .confirmDetailsForRepeatTransfer()
-                .sendRepeatTransfer();
-
-        new UserDashboard().checkAlertMessageAndAccept
-                (BankAlert.TRANSFER_REPEAT_SUCCESSFULLY.getMessage() + secondAccount.getId() +  " to " + firstAccount.getId() + "!");
+                .sendRepeatTransfer()
+                .checkAlertMessageAndAccept
+                        (BankAlert.TRANSFER_REPEAT_SUCCESSFULLY.getMessage() + secondAccount.getId() +  " to " + firstAccount.getId() + "!");
 
         // ШАГ 13: проверка, что транзакция с трансфером была создана на API
         List<TransactionResponse> existingTransactions =
@@ -254,10 +251,10 @@ public class TransferUserTest extends BaseUiTest {
                 .findTransfer()
                 .selectAccountForRepeatTransfer(secondAccountNumber)
                 .confirmDetailsForRepeatTransfer()
-                .sendRepeatTransfer();
+                .sendRepeatTransfer()
+                .checkAlertMessageAndAccept
+                        (BankAlert.TRANSFER_REPEAT_SUCCESSFULLY.getMessage() + secondAccount.getId() +  " to " + firstAccount.getId() + "!");
 
-        new UserDashboard().checkAlertMessageAndAccept
-                (BankAlert.TRANSFER_REPEAT_SUCCESSFULLY.getMessage() + secondAccount.getId() +  " to " + firstAccount.getId() + "!");
 
         // ШАГ 15: проверка, что транзакция с трансфером была создана на API
         List<TransactionResponse> existingTransactions =
@@ -307,11 +304,9 @@ public class TransferUserTest extends BaseUiTest {
                 .openTransferPage()
                 .transferAgain()
                 .searchByName(invalidName)
-                .searchTransactions();
-
-        // ШАГ 11: проверяем сообщение об отсутствии пользователя
-        new UserDashboard().checkAlertMessageAndAccept
-                (BankAlert.WRONG_USERNAME.getMessage());
+                .searchTransactions()
+                .checkAlertMessageAndAccept
+                        (BankAlert.WRONG_USERNAME.getMessage());
 
         // ШАГ 12: проверяем, что исходные транзакции не изменились
         List<TransactionResponse> existingTransactions =

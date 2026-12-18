@@ -38,10 +38,9 @@ public class ChangeUserNameTest  extends BaseUiTest {
                 .nameInputShouldBeVisible()
                 .enterNameInput(newName)
                 .newNameWasEntered(newName)
-                .saveChanges();
-
-        new UserDashboard().checkAlertMessageAndAccept
-                (BankAlert.NAME_UPDATED_SUCCESSFULLY.getMessage());
+                .saveChanges()
+                .checkAlertMessageAndAccept
+                        (BankAlert.NAME_UPDATED_SUCCESSFULLY.getMessage());
 
         // ШАГ 6: проверка, что имя изменилось на API
         new CrudRequester(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
@@ -65,10 +64,9 @@ public class ChangeUserNameTest  extends BaseUiTest {
                 .openEditProfilePage()
                 .nameInputShouldBeVisible()
                 .enterNameInput(invalidName)
-                .saveChanges();
-
-        new UserDashboard().checkAlertMessageAndAccept(
-                BankAlert.NAME_UNSUCCESSFUL_UPDATE.getMessage());
+                .saveChanges()
+                .checkAlertMessageAndAccept(
+                        BankAlert.NAME_UNSUCCESSFUL_UPDATE.getMessage());
 
         new CrudRequester(
                 RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
