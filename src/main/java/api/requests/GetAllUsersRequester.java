@@ -1,9 +1,9 @@
-package requests;
+package api.requests;
 
 import io.restassured.response.ValidatableResponse;
 import io.restassured.specification.RequestSpecification;
 import io.restassured.specification.ResponseSpecification;
-import models.BaseModel;
+import api.models.BaseModel;
 
 import static io.restassured.RestAssured.given;
 

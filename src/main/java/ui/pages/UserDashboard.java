@@ -1,9 +1,7 @@
 package ui.pages;
 
-import com.codeborne.selenide.Condition;
 import com.codeborne.selenide.Selectors;
 import com.codeborne.selenide.SelenideElement;
-import com.codeborne.selenide.WebDriverRunner;
 import lombok.Getter;
 
 import static com.codeborne.selenide.Condition.text;
@@ -38,9 +36,9 @@ public class UserDashboard extends BasePage<UserDashboard> {
         return new MakeTransferPage();
     }
 
-    public EditPrifilaPage openEditProfilePage() {
+    public EditProfilePage openEditProfilePage() {
         userNameButton.click();
-        return new EditPrifilaPage();
+        return new EditProfilePage();
     }
 
 }
