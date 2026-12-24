@@ -4,6 +4,7 @@ import api.dao.AccountDao;
 import api.dao.comparison.DaoAndModelAssertions;
 import api.models.AccountResponse;
 import api.models.CreateUserRequest;
+import api.models.DepositRequest;
 import api.models.MakeDepositRequest;
 import api.requests.steps.DataBaseSteps;
 import org.junit.jupiter.api.BeforeAll;
@@ -59,14 +60,15 @@ public class DepositUserTest extends BaseTest {
                         .post();
 
         //Создаём запрос на депозит
-        MakeDepositRequest depositRequest = MakeDepositRequest.builder()
-                .id(account.getId())
-                .balance(amount)
+        DepositRequest depositRequest = DepositRequest.builder()
+                .accountId(account.getId())
+                .amount(amount)
+                .description("Test deposit")
                 .build();
 
         //Выполняем депозит
         new CrudRequester(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
-                Endpoint.DEPOSIT,
+                Endpoint.ACCOUNT_DEPOSIT,
                 ResponseSpecs.requestReturnsOK())
                 .post(depositRequest);
 
@@ -109,14 +111,15 @@ public class DepositUserTest extends BaseTest {
         // Сохраняем состояние счёта в БД до депозита
         AccountDao accountBeforeDeposit = DataBaseSteps.getAccountById(accountId);
 
-        MakeDepositRequest depositRequest = MakeDepositRequest.builder()
-                .id(accountId)
-                .balance(amount)
+        DepositRequest depositRequest = DepositRequest.builder()
+                .accountId(accountId)
+                .amount(amount)
+                .description("Test deposit")
                 .build();
 
         //Выполняем негативный депозит
         new CrudRequester(RequestSpecs.authAsUser(owner.getUsername(), owner.getPassword()),
-                Endpoint.DEPOSIT,
+                Endpoint.ACCOUNT_DEPOSIT,
                 ResponseSpecs.requestReturnsError(expectedStatus, expectedMessage))
                 .post(depositRequest);
 

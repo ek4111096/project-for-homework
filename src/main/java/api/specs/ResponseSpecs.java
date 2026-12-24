@@ -49,7 +49,7 @@ public class ResponseSpecs {
     public static ResponseSpecification requestReturnsError(int expectedStatus, String expectedMessage) {
         return defaultResponseBuilder()
                 .expectStatusCode(expectedStatus)
-                .expectBody(Matchers.equalTo(expectedMessage))
+                .expectBody("message", Matchers.equalTo(expectedMessage))
                 .build();
     }
 
