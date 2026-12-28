@@ -42,5 +42,11 @@ public class RandomData {
         return ThreadLocalRandom.current().nextInt(1, 1001);
     }
 
+    public static double getRandomAmount() {
+        return ThreadLocalRandom.current().nextDouble(1, 1001);
+    }
 
+    public static int getRandomAmountUpTo600() {
+        return ThreadLocalRandom.current().nextInt(1, 601);
+    }
 }

@@ -6,8 +6,15 @@ import io.restassured.filter.log.ResponseLoggingFilter;
 import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
 import api.models.LoginUserRequest;
+import api.requests.LoginUserRequester;
 
 import api.configs.Config;
+import io.restassured.builder.RequestSpecBuilder;
+import io.restassured.filter.log.RequestLoggingFilter;
+import io.restassured.filter.log.ResponseLoggingFilter;
+import io.restassured.http.ContentType;
+import io.restassured.specification.RequestSpecification;
+import api.models.LoginUserRequest;
 import api.requests.skelethon.Endpoint;
 import api.requests.skelethon.requesters.CrudRequester;
 
@@ -15,8 +22,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static models.TestData.*;
+
 public class RequestSpecs {
-    private static Map<String, String> authHeaders = new HashMap<>(Map.of("admin", "Basic YWRtaW46YWRtaW4="));
+    private static Map<String, String> authHeaders = new HashMap<>(Map.of(ADMIN_USERNAME, ADMIN_TOKEN));
 
     private RequestSpecs(){}
 
@@ -35,13 +44,29 @@ public class RequestSpecs {
 
     public static RequestSpecification adminSpec() {
         return defaultRequestBuilder()
-                .addHeader("Authorization", authHeaders.get("admin"))
+                .addHeader(AUTHORIZATION_HEADER, authHeaders.get("admin"))
                 .build();
     }
 
     public static RequestSpecification authAsUser(String username, String password) {
+        String userAuthHeader;
+
+        if (!authHeaders.containsKey(username)) {
+            userAuthHeader = new CrudRequester(
+                    RequestSpecs.unauthSpec(),
+                    Endpoint.LOGIN,
+                    ResponseSpecs.requestReturnsOK())
+                    .post(LoginUserRequest.builder().username(username).password(password).build())
+                    .extract()
+                    .header(AUTHORIZATION_HEADER);
+
+            authHeaders.put(username, userAuthHeader);
+        } else {
+            userAuthHeader = authHeaders.get(username);
+        }
+
         return defaultRequestBuilder()
-                .addHeader("Authorization", getUserAuthHeader(username, password))
+                .addHeader(AUTHORIZATION_HEADER, userAuthHeader)
                 .build();
     }
 

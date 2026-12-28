@@ -1,6 +1,8 @@
 package api.requests.steps;
 
 import api.generators.RandomModelGenerator;
+import io.restassured.specification.RequestSpecification;
+import api.models.AccountResponse;
 import api.models.CreateUserRequest;
 import api.models.CreateUserResponse;
 import api.requests.skelethon.Endpoint;
@@ -24,6 +26,23 @@ public class AdminSteps {
         return userRequest;
     }
 
+    public static AccountResponse createUserAndAccount() {
+        //Создаём пользователя
+        CreateUserRequest userRequest = createUser();
+
+        //Авторизуемся под созданным пользователем
+        RequestSpecification userSpec = RequestSpecs.authAsUser(
+                userRequest.getUsername(),
+                userRequest.getPassword()
+        );
+
+        //Создаём счёт от имени пользователя
+        return new ValidatedCrudRequester<AccountResponse>(
+                userSpec,
+                Endpoint.ACCOUNTS,
+                ResponseSpecs.entityWasCreated())
+                .post();
+    }
 
     public static List<CreateUserResponse> getAllUsers() {
         return new ValidatedCrudRequester<CreateUserResponse>(

@@ -7,6 +7,8 @@ import api.models.CreateUserRequest;
 import api.models.DepositRequest;
 import api.models.MakeDepositRequest;
 import api.requests.steps.DataBaseSteps;
+import iteration1.api.senior.BaseTest;
+import api.models.*;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;

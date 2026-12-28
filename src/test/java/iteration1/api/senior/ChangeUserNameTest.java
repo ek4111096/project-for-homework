@@ -6,6 +6,7 @@ import api.requests.steps.DataBaseSteps;
 import iteration1.api.senior.BaseTest;
 import api.models.ChangeUserNameRequest;
 import api.models.CreateUserRequest;
+import api.models.CreateUserResponse;
 import api.models.GetUserProfileResponce;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;

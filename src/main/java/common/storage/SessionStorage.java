@@ -44,4 +44,6 @@ public class SessionStorage {
     public static void clear() {
         INSTANCE.get().userStepsMap.clear();
     }
+
+
 }

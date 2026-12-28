@@ -4,11 +4,13 @@ package api.requests.steps;
 import api.models.AccountResponse;
 import api.models.CreateUserRequest;
 import api.models.MakeDepositRequest;
+import api.models.TransactionResponse;
 import api.requests.skelethon.Endpoint;
 import api.requests.skelethon.requesters.CrudRequester;
 import api.requests.skelethon.requesters.ValidatedCrudRequester;
 import api.specs.RequestSpecs;
 import api.specs.ResponseSpecs;
+import common.storage.SessionStorage;
 
 import java.util.List;
 
@@ -46,5 +48,16 @@ public class UserSteps {
                 Endpoint.DEPOSIT,
                 ResponseSpecs.requestReturnsOK())
                 .post(depositRequest);
+    }
+
+    public List<TransactionResponse> getAccountTransactions(long accountId) {
+        TransactionResponse[] transactions = new GetAccountTransactionsRequester(
+                RequestSpecs.authAsUser(username, password),
+                ResponseSpecs.requestReturnsOK())
+                .get(accountId)
+                .extract()
+                .as(TransactionResponse[].class);
+
+        return List.of(transactions);
     }
 }

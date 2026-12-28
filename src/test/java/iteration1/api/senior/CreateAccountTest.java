@@ -6,6 +6,7 @@ import api.models.AccountResponse;
 import api.models.CreateUserRequest;
 import api.requests.skelethon.requesters.ValidatedCrudRequester;
 import api.requests.steps.DataBaseSteps;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import api.requests.skelethon.Endpoint;
 import api.requests.skelethon.requesters.CrudRequester;
@@ -41,5 +42,4 @@ public class CreateAccountTest extends BaseTest {
         AccountDao accountDao = DataBaseSteps.getAccountByAccountNumber(accountResponse.getAccountNumber());
         DaoAndModelAssertions.assertThat(accountResponse, accountDao).match();
     }
-
 }
