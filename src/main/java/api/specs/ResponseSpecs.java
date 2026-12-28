@@ -184,11 +184,4 @@ public class ResponseSpecs {
                 .expectBody("id", hasItem((int) accountId))
                 .build();
     }
-
-    public static ResponseSpecification userWasNotCreated(String username) {
-        return defaultResponseBuilder()
-                .expectStatusCode(HttpStatus.SC_OK)
-                .expectBody("username", Matchers.not(Matchers.hasItem(username)))
-                .build();
-    }
 }
