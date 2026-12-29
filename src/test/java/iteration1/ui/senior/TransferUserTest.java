@@ -8,15 +8,15 @@ import api.requests.steps.UserSteps;
 import api.specs.RequestSpecs;
 import api.specs.ResponseSpecs;
 import common.annotations.UserSession;
+import common.storage.SessionStorage;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import ui.pages.BankAlert;
 import ui.pages.UserDashboard;
-import common.storage.SessionStorage;
 
 import java.util.List;
 
 import static common.utils.TestData.MAX_DEPOSIT_AMOUNT;
-import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class TransferUserTest extends BaseUiTest {
@@ -49,7 +49,8 @@ public class TransferUserTest extends BaseUiTest {
                 .confirmDetails()
                 .sendTransfer()
                 .checkAlertMessageAndAccept(
-                        BankAlert.TRANSFER_MADE_SUCCESSFULLY.getMessage() + secondAccount.getId() + "!");
+                        BankAlert.TRANSFER_MADE_SUCCESSFULLY.getMessage()
+                                .formatted(amount, secondAccountNumber));
 
 
         // Проверяем транзакции через API
@@ -189,12 +190,14 @@ public class TransferUserTest extends BaseUiTest {
                 .open()
                 .openTransferPage()
                 .transferAgain()
+                .chooseAnAccount(firstAccountNumber)
                 .findTransfer()
-                .selectAccountForRepeatTransfer(secondAccountNumber)
+                .selectAccountForRepeatTransfer(firstAccountNumber)
                 .confirmDetailsForRepeatTransfer()
                 .sendRepeatTransfer()
-                .checkAlertMessageAndAccept
-                        (BankAlert.TRANSFER_REPEAT_SUCCESSFULLY.getMessage() + secondAccount.getId() +  " to " + firstAccount.getId() + "!");
+                .checkAlertMessageAndAccept(
+                        BankAlert.TRANSFER_REPEAT_SUCCESSFULLY.getMessage()
+                                .formatted(amount, firstAccount.getId(), secondAccount.getId()));
 
         // ШАГ 13: проверка, что транзакция с трансфером была создана на API
         List<TransactionResponse> existingTransactions =
@@ -204,6 +207,7 @@ public class TransferUserTest extends BaseUiTest {
 
     }
 
+    @Disabled("Поиск транзакций по имени отсутствует в версии фронтенда preprod_version")
     @Test
     @UserSession
     public void userCanRepeatTransferWithSearch() {
@@ -264,6 +268,7 @@ public class TransferUserTest extends BaseUiTest {
     }
 
     //негативный тест с поиском транзакции
+    @Disabled("Поиск транзакций по имени отсутствует в версии фронтенда preprod_version")
     @Test
     @UserSession
     public void userCannotRepeatTransferWithSearchWithInvalidData() {

@@ -1,12 +1,13 @@
 #!/bin/bash
+set -euo pipefail
 
-echo ">>> Остановить Docker Compose"
-docker compose down
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR"
 
 echo ">>> Docker pull все образы браузеров"
 
 # Путь до файла
-json_file="./config/browsers.json"
+json_file="../../selenoid/config/browsers.json"
 
 # Проверяем, что jq установлен
 if ! command -v jq &> /dev/null; then
@@ -23,5 +24,8 @@ for image in $images; do
     docker pull "$image"
 done
 
+echo ">>> Остановить Docker Compose"
+docker compose down
+
 echo ">>> Запуск Docker Compose"
-docker compose up
+docker compose up -d

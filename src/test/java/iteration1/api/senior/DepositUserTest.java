@@ -1,32 +1,26 @@
 package iteration1.api.senior;
 
 import api.dao.AccountDao;
-import api.dao.comparison.DaoAndModelAssertions;
 import api.models.AccountResponse;
 import api.models.CreateUserRequest;
 import api.models.DepositRequest;
-import api.models.MakeDepositRequest;
+import api.requests.skelethon.Endpoint;
+import api.requests.skelethon.requesters.CrudRequester;
+import api.requests.skelethon.requesters.ValidatedCrudRequester;
+import api.requests.steps.AdminSteps;
 import api.requests.steps.DataBaseSteps;
-import iteration1.api.senior.BaseTest;
-import api.models.*;
+import api.specs.RequestSpecs;
+import api.specs.ResponseSpecs;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
-import api.requests.skelethon.Endpoint;
-import api.requests.skelethon.requesters.CrudRequester;
-import api.requests.skelethon.requesters.ValidatedCrudRequester;
-import api.requests.steps.AdminSteps;
-import api.specs.RequestSpecs;
-import api.specs.ResponseSpecs;
 
 import java.util.Arrays;
 import java.util.stream.Stream;
-import static org.assertj.core.api.Assertions.assertThat;
 
-import static io.restassured.RestAssured.given;
-import static org.hamcrest.core.IsNull.notNullValue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class DepositUserTest extends BaseTest {
     //Данные для негативных тестов
@@ -65,7 +59,6 @@ public class DepositUserTest extends BaseTest {
         DepositRequest depositRequest = DepositRequest.builder()
                 .accountId(account.getId())
                 .amount(amount)
-                .description("Test deposit")
                 .build();
 
         //Выполняем депозит
@@ -76,9 +69,13 @@ public class DepositUserTest extends BaseTest {
 
         // Получаем состояние счёта через GET
         AccountResponse[] accounts = new CrudRequester(
-                RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
+                RequestSpecs.authAsUser(
+                        userRequest.getUsername(),
+                        userRequest.getPassword()),
                 Endpoint.GET_ACCOUNTS,
-                ResponseSpecs.depositTransactionExists(account.getId(), amount))
+                ResponseSpecs.accountBalanceEquals(
+                        account.getId(),
+                        account.getBalance() + amount))
                 .get()
                 .extract()
                 .as(AccountResponse[].class);
@@ -113,10 +110,12 @@ public class DepositUserTest extends BaseTest {
         // Сохраняем состояние счёта в БД до депозита
         AccountDao accountBeforeDeposit = DataBaseSteps.getAccountById(accountId);
 
+        AccountDao ownerAccountBeforeDeposit =
+                DataBaseSteps.getAccountById(DepositUserTest.accountId);
+
         DepositRequest depositRequest = DepositRequest.builder()
                 .accountId(accountId)
                 .amount(amount)
-                .description("Test deposit")
                 .build();
 
         //Выполняем негативный депозит
@@ -126,10 +125,13 @@ public class DepositUserTest extends BaseTest {
                 .post(depositRequest);
 
         //Проверяем, что невалидный депозит не создал транзакцию через GET
-        new CrudRequester(RequestSpecs.authAsUser(owner.getUsername(), owner.getPassword()),
+        new CrudRequester(
+                RequestSpecs.authAsUser(owner.getUsername(), owner.getPassword()),
                 Endpoint.GET_ACCOUNTS,
-                ResponseSpecs.depositTransactionDoesNotExist(accountId, amount))
-                .get(accountId);
+                ResponseSpecs.accountBalanceEquals(
+                        DepositUserTest.accountId,
+                        ownerAccountBeforeDeposit.getBalance()))
+                .get();
 
         // Получаем состояние счёта из БД после депозита
         AccountDao accountAfterDeposit = DataBaseSteps.getAccountById(accountId);

@@ -65,7 +65,7 @@ public class CreateUserTest extends BaseTest {
 
         new CrudRequester(RequestSpecs.adminSpec(),
                 Endpoint.ADMIN_USER,
-                ResponseSpecs.requestReturnsBadRequest(errorKey, errorValue))
+                ResponseSpecs.requestReturnsBadRequestHasItem(errorKey, errorValue))
                 .post(createUserRequest);
 
         // Проверяем, что пользователь не появился

@@ -25,12 +25,6 @@ public enum Endpoint {
             BaseModel.class,
             AccountResponse.class
     ),
-
-    DEPOSIT(
-            "accounts/deposit",
-            MakeDepositRequest.class,
-            MakeDepositResponse.class
-    ),
     ACCOUNT_DEPOSIT(
             "/accounts/deposit",
             DepositRequest.class,

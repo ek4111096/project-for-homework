@@ -10,12 +10,16 @@ import ui.pages.UserDashboard;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import com.codeborne.selenide.Selenide;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 
 public class CreateAccountTest extends BaseUiTest {
     @Test
     @UserSession
     public void userCanCreateAccountTest() {
         new UserDashboard().open().createNewAccount();
+
+        Selenide.Wait().until(ExpectedConditions.alertIsPresent());
 
         List<AccountResponse> createdAccounts = SessionStorage.getSteps().getAllAccounts();
 

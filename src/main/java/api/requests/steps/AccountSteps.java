@@ -30,7 +30,6 @@ public class AccountSteps {
             DepositRequest depositRequest = DepositRequest.builder()
                     .accountId(accountId)
                     .amount(amount)
-                    .description("Test deposit")
                     .build();
 
             return new ValidatedCrudRequester<DepositResponse>(
