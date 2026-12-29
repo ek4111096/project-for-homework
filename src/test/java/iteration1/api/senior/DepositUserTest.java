@@ -1,18 +1,18 @@
-package iteration1.senior;
+package iteration1.api.senior;
 
-import iteration1.senior.BaseTest;
-import models.*;
+import iteration1.api.senior.BaseTest;
+import api.models.*;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
-import requests.skelethon.Endpoint;
-import requests.skelethon.requesters.CrudRequester;
-import requests.skelethon.requesters.ValidatedCrudRequester;
-import requests.steps.AdminSteps;
-import specs.RequestSpecs;
-import specs.ResponseSpecs;
+import api.requests.skelethon.Endpoint;
+import api.requests.skelethon.requesters.CrudRequester;
+import api.requests.skelethon.requesters.ValidatedCrudRequester;
+import api.requests.steps.AdminSteps;
+import api.specs.RequestSpecs;
+import api.specs.ResponseSpecs;
 
 import java.util.stream.Stream;
 
@@ -54,8 +54,8 @@ public class DepositUserTest extends BaseTest {
 
         //Создаём запрос на депозит
         MakeDepositRequest depositRequest = MakeDepositRequest.builder()
-                .id(account.getId())
-                .balance(amount)
+                .accountId(accountId)
+                .amount(amount)
                 .build();
 
         //Выполняем депозит
@@ -85,8 +85,8 @@ public class DepositUserTest extends BaseTest {
     @MethodSource("depositInvalidData")
     void userCannotMakeInvalidDeposit(long accountID, double amount, int expectedStatus, String expectedMessage) {
         MakeDepositRequest depositRequest = MakeDepositRequest.builder()
-                .id(accountID)
-                .balance(amount)
+                .accountId(accountId)
+                .amount(amount)
                 .build();
 
         //Выполняем негативный депозит

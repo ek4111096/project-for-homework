@@ -27,10 +27,6 @@ public class CreateAccountRequester extends Request{
         return post(null);
     }
 
-    public ValidatableResponse post() {
-        return post(null);
-    }
-
     @Override
     public ValidatableResponse get() {
         return null;
