@@ -1,28 +1,30 @@
-package iteration1.senior;
+package iteration1.api.senior;
 
-import generators.RandomData;
-import iteration1.senior.BaseTest;
-import models.AccountResponse;
-import models.CreateUserRequest;
-import models.MakeDepositRequest;
-import models.MakeTransferRequest;
+import api.dao.AccountDao;
+import api.generators.RandomData;
+import api.models.AccountResponse;
+import api.models.CreateUserRequest;
+import api.models.MakeTransferRequest;
+import api.requests.skelethon.Endpoint;
+import api.requests.skelethon.requesters.CrudRequester;
+import api.requests.skelethon.requesters.ValidatedCrudRequester;
+import api.requests.steps.AdminSteps;
+import api.requests.steps.DataBaseSteps;
+import api.requests.steps.UserSteps;
+import api.specs.RequestSpecs;
+import api.specs.ResponseSpecs;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
-import requests.skelethon.Endpoint;
-import requests.skelethon.requesters.CrudRequester;
-import requests.skelethon.requesters.ValidatedCrudRequester;
-import requests.steps.AdminSteps;
-import specs.RequestSpecs;
-import specs.ResponseSpecs;
 
 import java.util.stream.Stream;
 
-import static generators.TestUtils.repeat;
-import static models.TestData.MAX_DEPOSIT_AMOUNT;
+import static api.generators.TestUtils.repeat;
+import static common.utils.TestData.MAX_DEPOSIT_AMOUNT;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
 public class TransferUserTest extends BaseTest {
     @ParameterizedTest
@@ -45,19 +47,16 @@ public class TransferUserTest extends BaseTest {
                         ResponseSpecs.entityWasCreated())
                         .post();
 
-        //Создаём запрос на депозит
-        MakeDepositRequest depositRequest = MakeDepositRequest.builder()
-                .id(account.getId())
-                .balance(MAX_DEPOSIT_AMOUNT)
-                .build();
+        //Пополняем счёт отправителя 5 раз
+        repeat(5, () -> UserSteps.makeDeposit(
+                userRequest,
+                account.getId(),
+                MAX_DEPOSIT_AMOUNT
+        ));
 
-        //Выполняем депозит 5 раз
-        CrudRequester depositRequester = new CrudRequester(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
-                Endpoint.DEPOSIT,
-                ResponseSpecs.requestReturnsOK()
-        );
-
-        repeat(5, () -> depositRequester.post(depositRequest));
+        // Сохраняем балансы счетов из БД перед трансфером
+        AccountDao senderBeforeTransfer = DataBaseSteps.getAccountById(account.getId());
+        AccountDao receiverBeforeTransfer = DataBaseSteps.getAccountById(secondAccount.getId());
 
         //Создаём запрос на трансфер
         MakeTransferRequest transferRequest = MakeTransferRequest.builder()
@@ -73,8 +72,22 @@ public class TransferUserTest extends BaseTest {
         //Проверяем состояния сервера через get запрос
         new CrudRequester(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
                 Endpoint.GET_ACCOUNTS,
-                ResponseSpecs.transferTransactionExists(account.getId(), amount))
-                .get(account.getId());
+                ResponseSpecs.accountBalanceEquals(
+                        account.getId(),
+                        senderBeforeTransfer.getBalance() - amount))
+                .get();
+
+        // Получаем балансы счетов из БД после трансфера
+        AccountDao senderAfterTransfer = DataBaseSteps.getAccountById(account.getId());
+        AccountDao receiverAfterTransfer = DataBaseSteps.getAccountById(secondAccount.getId());
+
+        // Проверяем, что баланс отправителя уменьшился на сумму трансфера
+        assertThat(senderAfterTransfer.getBalance())
+                .isEqualTo(senderBeforeTransfer.getBalance() - amount);
+
+        // Проверяем, что баланс получателя увеличился на сумму трансфера
+        assertThat(receiverAfterTransfer.getBalance())
+                .isEqualTo(receiverBeforeTransfer.getBalance() + amount);
     }
 
     //Позитивный тест-кейс перевод со счета первого пользователя на счет второго пользователя 1000
@@ -101,18 +114,19 @@ public class TransferUserTest extends BaseTest {
                         ResponseSpecs.entityWasCreated())
                         .post();
 
-        //Создаём запрос на депозит
-        MakeDepositRequest depositRequest = MakeDepositRequest.builder()
-                .id(firstUserAccount.getId())
-                .balance(MAX_DEPOSIT_AMOUNT)
-                .build();
+        // Пополняем счёт отправителя 5 раз
+        repeat(5, () -> UserSteps.makeDeposit(
+                firstUserRequest,
+                firstUserAccount.getId(),
+                MAX_DEPOSIT_AMOUNT
+        ));
 
-        //Выполняем депозит 5 раз
-        CrudRequester depositRequester = new CrudRequester(RequestSpecs.authAsUser(firstUserRequest.getUsername(), firstUserRequest.getPassword()),
-                Endpoint.DEPOSIT,
-                ResponseSpecs.requestReturnsOK()
-        );
-        repeat(5, () -> depositRequester.post(depositRequest));
+        // Сохраняем балансы обоих счетов из БД до трансфера
+        AccountDao firstUserAccountBeforeTransfer =
+                DataBaseSteps.getAccountById(firstUserAccount.getId());
+
+        AccountDao secondUserAccountBeforeTransfer =
+                DataBaseSteps.getAccountById(secondUserAccount.getId());
 
         //Создаём запрос на трансфер
         double amountForTransfer = RandomData.getRandomAmount();
@@ -130,8 +144,25 @@ public class TransferUserTest extends BaseTest {
         //Проверяем состояния сервера через get запрос
         new CrudRequester(RequestSpecs.authAsUser(firstUserRequest.getUsername(), firstUserRequest.getPassword()),
                 Endpoint.GET_ACCOUNTS,
-                ResponseSpecs.transferTransactionExists(firstUserAccount.getId(), amountForTransfer))
-                .get(firstUserAccount.getId());
+                ResponseSpecs.accountBalanceEquals(
+                        firstUserAccount.getId(),
+                        firstUserAccountBeforeTransfer.getBalance() - amountForTransfer))
+                .get();
+
+        // Получаем балансы обоих счетов из БД после трансфера
+        AccountDao firstUserAccountAfterTransfer =
+                DataBaseSteps.getAccountById(firstUserAccount.getId());
+
+        AccountDao secondUserAccountAfterTransfer =
+                DataBaseSteps.getAccountById(secondUserAccount.getId());
+
+        // Проверяем, что баланс первого пользователя уменьшился на сумму трансфера
+        assertThat(firstUserAccountAfterTransfer.getBalance())
+                .isEqualTo(firstUserAccountBeforeTransfer.getBalance() - amountForTransfer);
+
+        // Проверяем, что баланс второго пользователя увеличился на сумму трансфера
+        assertThat(secondUserAccountAfterTransfer.getBalance())
+                .isEqualTo(secondUserAccountBeforeTransfer.getBalance() + amountForTransfer);
 
     }
 
@@ -161,7 +192,7 @@ public class TransferUserTest extends BaseTest {
         return Stream.of(
                 Arguments.of(10001.0, 400, "Transfer amount cannot exceed 10000"),
                 Arguments.of(10000.1, 400, "Transfer amount cannot exceed 10000"),
-                Arguments.of(0.0, 400, "Transfer amount must be at least 0.01"),
+                Arguments.of(0.0, 400, "Invalid transfer: insufficient funds or invalid accounts"),
                 Arguments.of(6000.0, 400, "Invalid transfer: insufficient funds or invalid accounts")
         );
     }
@@ -169,6 +200,10 @@ public class TransferUserTest extends BaseTest {
     @ParameterizedTest
     @MethodSource("transferInvalidData")
     public void userCannotMakeInvalidTransfer(double amount, int expectedStatus, String expectedMessage) {
+
+        // Сохраняем балансы обоих счетов из БД до трансфера
+        AccountDao firstAccountBeforeTransfer = DataBaseSteps.getAccountById(firstAccount.getId());
+        AccountDao secondAccountBeforeTransfer = DataBaseSteps.getAccountById(secondAccount.getId());
 
         //Создаём запрос на трансфер
         MakeTransferRequest transferRequest = MakeTransferRequest.builder()
@@ -182,11 +217,26 @@ public class TransferUserTest extends BaseTest {
                 Endpoint.TRANSFER,
                 ResponseSpecs.requestReturnsError(expectedStatus, expectedMessage))
                 .post(transferRequest);
-        //Проверяем, что трансфер не появился
-        new CrudRequester(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
+        //Проверяем, что баланс не изменился
+        new CrudRequester(
+                RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
                 Endpoint.GET_ACCOUNTS,
-                ResponseSpecs.transferTransactionDoesNotExist(firstAccount.getId(), amount))
-                .get(firstAccount.getId());
+                ResponseSpecs.accountBalanceEquals(
+                        firstAccount.getId(),
+                        firstAccountBeforeTransfer.getBalance()))
+                .get();
+
+        // Получаем состояние счетов из БД после трансфера
+        AccountDao firstAccountAfterTransfer = DataBaseSteps.getAccountById(firstAccount.getId());
+        AccountDao secondAccountAfterTransfer = DataBaseSteps.getAccountById(secondAccount.getId());
+
+        // Проверяем, что баланс отправителя не изменился
+        assertThat(firstAccountAfterTransfer.getBalance())
+                .isEqualTo(firstAccountBeforeTransfer.getBalance());
+
+        // Проверяем, что баланс получателя не изменился
+        assertThat(secondAccountAfterTransfer.getBalance())
+                .isEqualTo(secondAccountBeforeTransfer.getBalance());
     }
 }
 

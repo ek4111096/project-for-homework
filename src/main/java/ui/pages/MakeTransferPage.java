@@ -16,7 +16,7 @@ public class MakeTransferPage extends BasePage<MakeTransferPage> {
     private SelenideElement sendTransfer = $(".btn-primary").shouldHave(text("Send Transfer"));
     private SelenideElement transferAgain = $(Selectors.byText("🔁 Transfer Again"));
     private SelenideElement findTransfer = $$("ul.list-group li").filterBy(text("TRANSFER_OUT")).first().$("button");
-    private SelenideElement selectAccountForRepeatTransfer = $("select.form-control");
+    private SelenideElement selectAccountForRepeatTransfer = $(".modal select.form-control");
     private SelenideElement confirmDetailsForRepeatTransfer = $("#confirmCheck");
     private SelenideElement sendRepeatTransfer = $(Selectors.byText("🚀 Send Transfer"));
     private SelenideElement searchByName = $("[placeholder='Enter name to find transactions']");
