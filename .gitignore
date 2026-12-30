@@ -37,3 +37,15 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+# Local frontend
+/NBank-UI/
+
+# Test results
+/allure-results/
+
+# Database backup
+/nbank_backup.sql
+
+# Logs
+*.log

@@ -9,11 +9,11 @@ public class Task<T> {
     private int priority;
     private LocalDate date;
 
-    public Task(LocalDate date, int priority, String status, T ID) {
+    public Task(LocalDate date, int priority, String status, T id) {
         this.date = date;
         this.priority = priority;
         this.status = status;
-        this.ID = ID;
+        this.ID = id;
     }
 
     public T getID() {
@@ -36,8 +36,8 @@ public class Task<T> {
         this.priority = pririty;
     }
 
-    public void setID(T ID) {
-        this.ID = ID;
+    public void setID(T id) {
+        this.ID = id;
     }
 
     public LocalDate getDate() {
