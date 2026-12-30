@@ -9,6 +9,9 @@ public class Task<T> {
     private int priority;
     private LocalDate date;
 
+    /*
+    Поправила конструктор и геттер тк чекстайл не проходила
+     */
     public Task(LocalDate date, int priority, String status, T id) {
         this.date = date;
         this.priority = priority;

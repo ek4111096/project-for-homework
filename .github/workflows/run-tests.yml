@@ -11,7 +11,7 @@ on:
 jobs: # аналог этапов
   run-tests:
     name: Set up services (review apps) and run tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       COMPOSE_FILE: ${{ github.workspace }}/infra/docker_compose/docker-compose.yml:${{ github.workspace }}/infra/docker_compose/compose.ci.yml
     steps: # шаги конкретной job
