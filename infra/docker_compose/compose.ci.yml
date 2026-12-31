@@ -2,6 +2,10 @@ services:
   nbank:
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    networks:
+      nbank-network:
+        aliases:
+          - backend
 
   selenoid:
     volumes:

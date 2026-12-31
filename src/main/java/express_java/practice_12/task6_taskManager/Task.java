@@ -11,7 +11,7 @@ public class Task<T> {
 
     /*
     Поправила конструктор и геттер тк чекстайл не проходил
-    Checkstyle
+    Check-style
      */
     public Task(LocalDate date, int priority, String status, T id) {
         this.date = date;
