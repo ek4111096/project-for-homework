@@ -49,6 +49,12 @@ jobs: # аналог этапов
           SELENOID_UI_URL: http://localhost:8080
           DB_URL: jdbc:postgresql://localhost:5432/nbank
 
+      - name: Show Docker logs on failure
+        if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs --tail=100 frontend nginx
+
       - name: Stop services
         if: always()
         run: docker compose down

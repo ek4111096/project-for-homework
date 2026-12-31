@@ -10,7 +10,8 @@ public class Task<T> {
     private LocalDate date;
 
     /*
-    Поправила конструктор и геттер тк чекстайл не проходила
+    Поправила конструктор и геттер тк чекстайл не проходил
+    Checkstyle
      */
     public Task(LocalDate date, int priority, String status, T id) {
         this.date = date;
