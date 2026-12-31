@@ -2,6 +2,8 @@ package api.generators;
 
 import org.apache.commons.lang3.RandomStringUtils;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class RandomData {
@@ -38,8 +40,15 @@ public class RandomData {
                 capitalize(lastName) + "!";
     }
 
+//    public static int getRandomAmount() {
+//        return ThreadLocalRandom.current().nextInt(1, 1001);
+//    }
+
     public static double getRandomAmount() {
-        return ThreadLocalRandom.current().nextDouble(1, 1001);
+        return BigDecimal.valueOf(
+                        ThreadLocalRandom.current().nextDouble(1, 1000))
+                .setScale(2, RoundingMode.HALF_UP)
+                .doubleValue();
     }
 
     public static int getRandomAmountUpTo600() {

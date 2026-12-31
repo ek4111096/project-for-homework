@@ -38,7 +38,8 @@ public class DepositUserTest extends BaseUiTest {
                 .chooseAnAccount(accountNumber)
                 .enterAmount(MAX_DEPOSIT_AMOUNT)
                 .depositMoney()
-                .checkAlertMessageAndAccept(BankAlert.DEPOSIT_MADE_SUCCESSFULLY.getMessage() + account.getId() + "!");
+                .checkAlertMessageAndAccept(
+                BankAlert.DEPOSIT_MADE_SUCCESSFULLY.getMessage() + accountNumber + "!");
 
 
         // Проверяем транзакцию через API

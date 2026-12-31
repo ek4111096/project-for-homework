@@ -1,0 +1,15 @@
+services:
+  nbank:
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      nbank-network:
+        aliases:
+          - backend
+
+  selenoid:
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  selenoid-ui:
+    image: aerokube/selenoid-ui:1.10.11

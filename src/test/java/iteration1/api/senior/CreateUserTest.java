@@ -1,9 +1,12 @@
 package iteration1.api.senior;
 
+import api.dao.UserDao;
+import api.dao.comparison.DaoAndModelAssertions;
 import api.generators.RandomModelGenerator;
 import api.models.CreateUserRequest;
 import api.models.CreateUserResponse;
 import api.models.comparison.ModelAssertions;
+import api.requests.steps.DataBaseSteps;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -15,6 +18,7 @@ import api.specs.RequestSpecs;
 import api.specs.ResponseSpecs;
 
 import java.util.stream.Stream;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 public class CreateUserTest extends BaseTest {
     @Test
@@ -29,12 +33,14 @@ public class CreateUserTest extends BaseTest {
                 .post(createUserRequest);
 
         ModelAssertions.assertThatModels(createUserRequest,createUserResponse).match();
-
         //Проверяем через GET, что пользователь действительно создан
         new CrudRequester(RequestSpecs.authAsUser(createUserRequest.getUsername(), createUserRequest.getPassword()),
                 Endpoint.GET_PROFILE,
                 ResponseSpecs.usernameChanged(createUserResponse.getName()))
                 .get();
+
+        UserDao userDao = DataBaseSteps.getUserByUsername(createUserRequest.getUsername());
+        DaoAndModelAssertions.assertThat(createUserResponse, userDao).match();
     }
 
     public static Stream<Arguments> userInvalidData() {
@@ -59,7 +65,7 @@ public class CreateUserTest extends BaseTest {
 
         new CrudRequester(RequestSpecs.adminSpec(),
                 Endpoint.ADMIN_USER,
-                ResponseSpecs.requestReturnsBadRequest(errorKey, errorValue))
+                ResponseSpecs.requestReturnsBadRequestHasItem(errorKey, errorValue))
                 .post(createUserRequest);
 
         // Проверяем, что пользователь не появился
@@ -67,5 +73,7 @@ public class CreateUserTest extends BaseTest {
                 Endpoint.GET_USERS,
                 ResponseSpecs.userWasNotCreated(username))
                 .get();
+
+        assertNull(DataBaseSteps.getUserByUsername(createUserRequest.getUsername()));
     }
 }

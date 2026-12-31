@@ -1,19 +1,17 @@
-package api.models;
+package api.dao;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.List;
-
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class MakeDepositResponse extends BaseModel{
-    private long id;
+public class AccountDao {
+    private Long id;
     private String accountNumber;
-    private double balance;
-    private List<String> transactions;
+    private Double balance;
+    private Long customerId;
 }

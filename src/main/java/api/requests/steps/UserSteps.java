@@ -1,13 +1,11 @@
 package api.requests.steps;
 
-//import api.models.AccountResponse;
+
 import api.models.AccountResponse;
 import api.models.CreateUserRequest;
-import api.models.MakeDepositRequest;
 import api.models.TransactionResponse;
 import api.requests.GetAccountTransactionsRequester;
 import api.requests.skelethon.Endpoint;
-import api.requests.skelethon.requesters.CrudRequester;
 import api.requests.skelethon.requesters.ValidatedCrudRequester;
 import api.specs.RequestSpecs;
 import api.specs.ResponseSpecs;
@@ -38,16 +36,13 @@ public class UserSteps {
                 .post();
     }
 
-    public static void makeDeposit(CreateUserRequest userRequest, long accountId, double amount) {
-        MakeDepositRequest depositRequest = MakeDepositRequest.builder()
-                .accountId(accountId)
-                .amount(amount)
-                .build();
-
-        new CrudRequester(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
-                Endpoint.DEPOSIT,
-                ResponseSpecs.requestReturnsOK())
-                .post(depositRequest);
+    public static void makeDeposit(CreateUserRequest userRequest,
+                                   long accountId,
+                                   double amount) {
+        new AccountSteps(
+                userRequest.getUsername(),
+                userRequest.getPassword())
+                .depositToAccount(accountId, amount);
     }
 
     public List<TransactionResponse> getAccountTransactions(long accountId) {

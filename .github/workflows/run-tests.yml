@@ -1,0 +1,74 @@
+name: Run tests
+
+# триггер
+on:
+  push:
+    branches:
+      - '**'
+    paths:
+      - 'src/**'
+
+jobs: # аналог этапов
+  run-tests:
+    name: Set up services (review apps) and run tests
+    runs-on: ubuntu-24.04
+    env:
+      COMPOSE_FILE: ${{ github.workspace }}/infra/docker_compose/docker-compose.yml:${{ github.workspace }}/infra/docker_compose/compose.ci.yml
+    steps: # шаги конкретной job
+      - name: Checkout repository # копируем файлы репозитория внутрь CI агента
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '22'
+
+      - name: Cache Maven repository
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
+
+      - name: Set up services
+        run: |
+          bash infra/docker_compose/restart_docker.sh
+          docker compose up -d --wait --wait-timeout 180
+          curl -fsS --retry 20 --retry-delay 2 --retry-connrefused http://localhost:4444/status
+          curl -fsS --retry 20 --retry-delay 2 --retry-connrefused http://localhost:3000/ -o /dev/null
+
+      - name: Run tests
+        run: ./mvnw clean verify
+        env:
+          APIBASEURL: http://localhost:4111
+          UIBASEURL: http://nginx:80
+          UIREMOTE: http://localhost:4444/wd/hub
+          SELENOID_URL: http://localhost:4444
+          SELENOID_UI_URL: http://localhost:8080
+          DB_URL: jdbc:postgresql://localhost:5432/nbank
+
+      - name: Show Docker logs on failure
+        if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs --tail=100 frontend nginx
+
+      - name: Stop services
+        if: always()
+        run: docker compose down
+
+      - name: Build Docker image
+        run: docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/nbank-tests:${{ github.sha }} .
+
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+
+      - name: Push Docker image
+        run: docker push ${{ secrets.DOCKERHUB_USERNAME }}/nbank-tests:${{ github.sha }}

@@ -1,23 +1,15 @@
 package api.specs;
 
+import api.models.AccountResponse;
 import io.restassured.builder.ResponseSpecBuilder;
 import io.restassured.specification.ResponseSpecification;
-import api.models.AccountResponse;
 import org.apache.http.HttpStatus;
 import org.hamcrest.Matchers;
 
 import java.math.BigDecimal;
 import java.util.Arrays;
 
-import java.math.BigDecimal;
-import java.util.Arrays;
-
-
-
-import static org.hamcrest.MatcherAssert.assertThat;
-
 import static org.hamcrest.Matchers.hasItem;
-import static org.hamcrest.Matchers.notNullValue;
 
 public class ResponseSpecs {
     private ResponseSpecs() {}
@@ -45,8 +37,10 @@ public class ResponseSpecs {
                 .build();
     }
 
-    public static ResponseSpecification requestReturnsBadRequestHasItem(String errorKey, String errorValue) {
-        return new ResponseSpecBuilder()
+    public static ResponseSpecification requestReturnsBadRequestHasItem(
+            String errorKey, String errorValue) {
+
+        return defaultResponseBuilder()
                 .expectStatusCode(HttpStatus.SC_BAD_REQUEST)
                 .expectBody(errorKey, Matchers.hasItem(errorValue))
                 .build();
@@ -71,7 +65,7 @@ public class ResponseSpecs {
     public static ResponseSpecification requestReturnsError(int expectedStatus, String expectedMessage) {
         return defaultResponseBuilder()
                 .expectStatusCode(expectedStatus)
-                .expectBody(Matchers.equalTo(expectedMessage))
+                .expectBody("message", Matchers.equalTo(expectedMessage))
                 .build();
     }
 
@@ -172,16 +166,32 @@ public class ResponseSpecs {
                 .build();
     }
 
+    public static ResponseSpecification userWasNotCreated(String username) {
+        return defaultResponseBuilder()
+                .expectStatusCode(HttpStatus.SC_OK)
+                .expectBody("username", Matchers.not(Matchers.hasItem(username)))
+                .build();
+    }
+
     public static ResponseSpecification accountExists(long accountId) {
         return new ResponseSpecBuilder()
                 .expectBody("id", hasItem((int) accountId))
                 .build();
     }
 
-    public static ResponseSpecification userWasNotCreated(String username) {
+    public static ResponseSpecification accountBalanceEquals(
+            long accountId, double expectedBalance) {
+
+        String balance = String.format(java.util.Locale.US, "%.2f", expectedBalance);
+
         return defaultResponseBuilder()
                 .expectStatusCode(HttpStatus.SC_OK)
-                .expectBody("username", Matchers.not(Matchers.hasItem(username)))
+                .expectBody(
+                        "find { it.id == " + accountId +
+                                " && it.balance.toBigDecimal().compareTo(" +
+                                balance + "G) == 0 }",
+                        Matchers.notNullValue()
+                )
                 .build();
     }
 }
